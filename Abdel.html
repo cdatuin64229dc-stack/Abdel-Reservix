@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Abdel Reservix</title>
+    <style>
+        :root {
+            --green: #173f75;
+            --light: #eaf2ff;
+            --ink: #172b49
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: var(--ink);
+            background: #f5f8fd
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit
+        }
+
+        button,
+        .button {
+            cursor: pointer;
+            border: 0;
+            border-radius: 7px;
+            padding: 13px 20px;
+            background: var(--green);
+            color: white;
+            display: inline-block
+        }
+
+        button:hover,
+        .button:hover {
+            filter: brightness(1.12)
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: default
+        }
+
+        header {
+            background: white;
+            border-bottom: 1px solid #d5dce3;
+            position: sticky;
+            top: 0;
+            z-index: 5
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 25px
+        }
+
+        .logo {
+            margin-right: auto;
+            font-size: 25px;
+            font-weight: bold
+        }
+
+        .logo small {
+            display: block;
+            font-size: 9px;
+            letter-spacing: 4px
+        }
+
+        nav a {
+            font-size: 14px
+        }
+
+        .notice {
+            text-align: center;
+            background: var(--light);
+            padding: 10px;
+            font-size: 12px
+        }
+
+        main,
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 0 24px
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 40px;
+            align-items: center;
+            padding: 65px 0
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #4661a0
+        }
+
+        h1 {
+            font-size: 60px;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            margin: 20px 0
+        }
+
+        h1 span {
+            color: #3269ac
+        }
+
+        p {
+            color: #696f7c;
+            line-height: 1.8
+        }
+
+        .hero p {
+            max-width: 460px
+        }
+
+        .secondary {
+            background: white;
+            color: var(--green);
+            border: 1px solid #c6cfd9
+        }
+
+        .hero-art {
+            background: #dfe7ef;
+            border-radius: 20px;
+            padding: 35px;
+            min-height: 320px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: center;
+            text-align: center
+        }
+
+        .hero-art img {
+            display: block;
+            width: min(100%, 124px);
+            height: auto;
+            aspect-ratio: 1;
+            object-fit: contain;
+            justify-self: center;
+            background: white;
+            border-radius: 12px
+        }
+
+        .benefits {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-block: 1px solid #d5dce3;
+            padding: 25px 0;
+            gap: 20px
+        }
+
+        .benefits div {
+            text-align: center
+        }
+
+        .benefits p {
+            font-size: 12px;
+            margin-bottom: 0
+        }
+
+        section {
+            scroll-margin-top: 100px
+        }
+
+        .catalog {
+            padding: 50px 0
+        }
+
+        .heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px
+        }
+
+        h2 {
+            font-size: 32px;
+            letter-spacing: -1px;
+            margin: 10px 0
+        }
+
+        input,
+        select,
+        textarea {
+            padding: 12px;
+            border: 1px solid #c4cdd7;
+            border-radius: 6px;
+            background: white;
+            color: var(--ink)
+        }
+
+        #search {
+            width: 280px
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 25px 0
+        }
+
+        .filters button {
+            padding: 10px 15px;
+            background: white;
+            color: var(--green);
+            border: 1px solid #d5dce3;
+            font-size: 12px
+        }
+
+        .filters button.active {
+            background: var(--green);
+            color: white
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #dae0e6;
+            border-radius: 12px;
+            overflow: hidden
+        }
+
+        .image {
+            height: 170px;
+            background: #e8ecf1;
+            display: grid;
+            place-items: center;
+            font-size: 70px;
+            position: relative
+        }
+
+        .badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: white;
+            padding: 6px 9px;
+            border-radius: 5px;
+            font-size: 10px;
+            color: #395390
+        }
+
+        .card-body {
+            padding: 18px
+        }
+
+        .category {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #727e99
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin: 10px 0
+        }
+
+        .card p {
+            font-size: 12px;
+            min-height: 42px
+        }
+
+        .price {
+            font-size: 21px;
+            font-weight: bold;
+            margin: 15px 0
+        }
+
+        .card button {
+            width: 100%;
+            font-size: 12px
+        }
+
+        .how {
+            background: var(--light);
+            padding: 65px 0
+        }
+
+        .how-intro {
+            max-width: 650px;
+            margin: 14px 0 30px;
+            font-size: 15px
+        }
+
+        .how-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+            gap: 32px;
+            align-items: start
+        }
+
+        .walkthrough {
+            margin: 0;
+            min-width: 0;
+            background: #fff;
+            border: 1px solid #c9d3df;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 35px #173f750a
+        }
+
+        .walkthrough-bar {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 12px
+        }
+
+        .walkthrough-bar strong {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .walkthrough-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #547498
+        }
+
+        .walkthrough-bar>span {
+            color: #696f7c;
+            font-size: 11px
+        }
+
+        .walkthrough video {
+            display: block;
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #152751;
+            object-fit: contain;
+            filter: grayscale(1) sepia(.38) hue-rotate(175deg)
+        }
+
+        .walkthrough figcaption {
+            padding: 14px 20px;
+            color: #696f7c;
+            font-size: 12px;
+            line-height: 1.7
+        }
+
+        .how-steps {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 10px
+        }
+
+        .how-step {
+            display: flex;
+            gap: 16px;
+            text-align: left;
+            width: 100%;
+            padding: 17px;
+            background: #f4f7fb;
+            color: var(--ink);
+            border: 1px solid #ccd5df;
+            border-radius: 12px;
+            align-items: flex-start;
+            transition: background .15s, border-color .15s
+        }
+
+        .how-step:hover {
+            background: white;
+            filter: none;
+            border-color: #3269ac
+        }
+
+        .how-step[aria-current="step"] {
+            background: white;
+            border-color: var(--green);
+            box-shadow: inset 3px 0 var(--green)
+        }
+
+        .how-step-number {
+            flex: none;
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border: 1px solid #b6c3d2;
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: bold
+        }
+
+        .how-step[aria-current="step"] .how-step-number {
+            background: var(--green);
+            color: white;
+            border-color: var(--green)
+        }
+
+        .how-step-copy {
+            min-width: 0;
+            flex: 1
+        }
+
+        .how-step-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 1px 0 6px;
+            font-weight: bold;
+            font-size: 15px
+        }
+
+        .how-step-time {
+            font-size: 11px;
+            font-weight: normal;
+            color: #69748d
+        }
+
+        .how-step-description {
+            display: block;
+            font-size: 12px;
+            line-height: 1.7;
+            color: #5f677b
+        }
+
+        .how-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 22px
+        }
+
+        .how-help {
+            padding: 0;
+            background: transparent;
+            color: var(--green);
+            font-size: 13px;
+            text-decoration: underline;
+            text-underline-offset: 4px
+        }
+
+        .how-note {
+            font-size: 11px;
+            margin: 18px 0 0;
+            line-height: 1.7
+        }
+
+        .how-transcript {
+            margin-top: 18px;
+            font-size: 12px;
+            color: #5f677b;
+            line-height: 1.8
+        }
+
+        .how-transcript summary {
+            cursor: pointer;
+            color: var(--green);
+            font-weight: bold
+        }
+
+        .how-transcript ol {
+            padding-left: 22px
+        }
+
+        .how-transcript li {
+            margin: 8px 0
+        }
+
+        .how button:focus-visible,
+        .how a:focus-visible,
+        .how summary:focus-visible {
+            outline: 3px solid #3269ac;
+            outline-offset: 4px
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            .how-step {
+                transition: none
+            }
+        }
+
+        .about {
+            padding: 55px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center
+        }
+
+        .about-box {
+            background: var(--green);
+            color: white;
+            padding: 35px;
+            border-radius: 15px
+        }
+
+        .about-box p {
+            color: #ccd5df
+        }
+
+        footer {
+            border-top: 1px solid #d5dce3;
+            padding: 25px;
+            text-align: center;
+            font-size: 12px;
+            color: #69748d
+        }
+
+        footer button {
+            font-size: 11px;
+            margin: 10px
+        }
+
+        dialog {
+            border: 0;
+            border-radius: 14px;
+            width: min(520px, calc(100% - 30px));
+            padding: 25px;
+            max-height: 85vh;
+            overflow: auto;
+            color: var(--ink)
+        }
+
+        dialog::backdrop {
+            background: #141d31c9
+        }
+
+        .dialog-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .dialog-head h2 {
+            font-size: 23px
+        }
+
+        .close {
+            background: #e7ecf1;
+            color: var(--green);
+            padding: 7px 12px;
+            font-size: 21px
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            margin: 15px 0 6px
+        }
+
+        form input,
+        form select,
+        form textarea {
+            width: 100%
+        }
+
+        form button {
+            width: 100%;
+            margin-top: 20px
+        }
+
+        .info {
+            background: var(--light);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 12px
+        }
+
+        .record {
+            padding: 15px;
+            border: 1px solid #d5dce3;
+            border-radius: 8px;
+            margin: 15px 0
+        }
+
+        .record p {
+            font-size: 12px;
+            margin: 6px 0
+        }
+
+        .record button {
+            padding: 8px 12px;
+            font-size: 11px;
+            margin: 6px 5px 0 0
+        }
+
+        .status {
+            font-size: 11px;
+            background: #dde7f2;
+            padding: 5px 8px;
+            border-radius: 5px
+        }
+
+        .empty {
+            grid-column: 1/-1;
+            padding: 30px;
+            text-align: center
+        }
+
+        @media(max-width:850px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            h1 {
+                font-size: 46px
+            }
+
+            nav {
+                gap: 15px
+            }
+
+            nav>a:not(.logo) {
+                display: none
+            }
+
+            .how-layout {
+                grid-template-columns: 1fr;
+                gap: 24px
+            }
+
+            .how-steps {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+        }
+
+        @media(max-width:600px) {
+
+            .hero,
+            .about {
+                grid-template-columns: 1fr
+            }
+
+            .hero {
+                padding: 35px 0
+            }
+
+            h1 {
+                font-size: 45px
+            }
+
+            .hero-art {
+                min-height: 230px;
+                padding: 20px
+            }
+
+            .heading {
+                display: block
+            }
+
+            #search {
+                width: 100%;
+                margin-top: 15px
+            }
+
+            .benefits {
+                gap: 10px
+            }
+
+            .benefits strong {
+                font-size: 12px
+            }
+
+            .how {
+                padding: 40px 0
+            }
+
+            .how-steps {
+                grid-template-columns: 1fr
+            }
+
+            .walkthrough-bar {
+                padding: 14px
+            }
+
+            .walkthrough-bar>span {
+                font-size: 10px
+            }
+
+            .image {
+                height: 135px;
+                font-size: 55px
+            }
+
+            .card-body {
+                padding: 13px
+            }
+
+            .card h3 {
+                font-size: 14px
+            }
+
+            .card p {
+                min-height: 60px
+            }
+
+            h2 {
+                font-size: 27px
+            }
+
+            nav button {
+                font-size: 11px;
+                padding: 11px
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="assets/css/store-accounts.css">
+    <link rel="stylesheet" href="assets/css/inquiry-conversations.css">
+    <script defer src="assets/js/inquiry-conversation.js"></script>
+    <link rel="stylesheet" href="assets/css/customer-sidebar.css">
+    <script defer src="assets/js/customer-sidebar.js"></script>
+    <script defer src="assets/js/vendor/supabase.js"></script>
+    <script defer src="assets/js/supabase-config.js"></script>
+    <script defer src="assets/js/store-accounts.js"></script>
+    <script defer src="assets/js/store-enhancements.js"></script>
+    <link rel="stylesheet" href="assets/css/inquiry-inbox.css">
+    <script defer src="assets/js/inquiry-inbox.js"></script>
+</head>
+
+<body>
+    <header>
+        <nav>
+            <a class="logo" href="#">Abdel Reservix<small>DRY GOODS</small></a>
+            <a href="#catalog">Shop products</a>
+            <a href="#how">How it works</a>
+            <a href="#shop-location">Shop location</a>
+            <a href="#about">About us</a>
+            <button onclick="showReservations()">My reservations <span id="count"></span></button>
+            <button id="storeAccountButton" type="button">Sign in</button>
+        </nav>
+    </header>
+
+    <div class="customer-layout">
+        <aside class="customer-sidebar" aria-label="Customer dashboard navigation">
+            <button class="customer-menu-toggle" id="customerMenuToggle" type="button" aria-expanded="false"
+                aria-controls="customerMenu">☰ Customer menu</button>
+            <div id="customerMenu" class="customer-menu">
+                <span class="customer-menu-heading">YOUR STORE</span>
+                <nav class="customer-nav" aria-label="Customer categories">
+                    <button type="button" class="active" data-category="All" aria-current="page"><span
+                            aria-hidden="true">▦</span> All products</button>
+                    <button type="button" data-category="Phones"><span aria-hidden="true">▯</span> Phones</button>
+                    <button type="button" data-category="Accessories"><span aria-hidden="true">◇</span>
+                        Accessories</button>
+                    <button type="button" data-category="Audio"><span aria-hidden="true">♫</span> Audio</button>
+                    <button type="button" data-category="Lighting"><span aria-hidden="true">☼</span> Lights</button>
+                    <span class="customer-menu-heading account-divider">MY ACCOUNT</span>
+                    <button type="button" data-customer-action="reservations"><span aria-hidden="true">▤</span> My
+                        reservations</button>
+                    <button type="button" data-customer-action="inquiries"><span aria-hidden="true">✉</span>
+                        Inquiry</button>
+                    <button type="button" data-customer-action="notifications"><span aria-hidden="true">♧</span>
+                        Notifications <small id="customerNotificationCount"
+                            aria-label="0 unread notifications"></small></button>
+                    <button type="button" data-customer-action="account"><span aria-hidden="true">○</span> <span
+                            id="customerAccountLabel">Sign in / Create account</span></button>
+                    <a href="#how"><span aria-hidden="true">?</span> How it works</a>
+                    <a href="#shop-location">Shop location</a>
+                    <a href="#about"><span aria-hidden="true">ⓘ</span> About us</a>
+                </nav>
+            </div>
+        </aside>
+        <div class="customer-content">
+            <div class="notice" id="storeAccountNotice" role="status">Connecting your account…</div>
+
+            <main>
+                <section class="hero">
+                    <div>
+                        <div class="eyebrow">Your neighborhood store, a little closer</div>
+                        <h1>Reserve today.<br>Visit with <span>confidence.</span></h1>
+                        <p>Find everyday essentials at Abdel Dry Goods. Explore products, ask questions, and reserve
+                            your items
+                            before making the trip.</p>
+                        <a href="#catalog" class="button">Explore products ↗</a>
+                        <a href="#how" class="button secondary">How it works</a>
+                        <p style="font-size:12px">✓ No online payment &nbsp; ✓ In-store pickup</p>
+                    </div>
+                    <div class="hero-art" aria-label="Phones, audio equipment, and lighting">
+                        <img src="assets/images/products/mobile-phone.jpg" alt="Mobile phone" width="124" height="124">
+                        <img src="assets/images/products/bluetooth-speaker.jpg" alt="Bluetooth speaker" width="124"
+                            height="124">
+                        <img src="assets/images/products/rechargeable-flashlight.jpg" alt="Rechargeable flashlight"
+                            width="124" height="124">
+                        <img src="assets/images/products/solar-light-bulb.jpg" alt="Solar light bulb" width="124"
+                            height="124">
+                    </div>
+                </section>
+
+                <div class="benefits">
+                    <div><strong>Know before you go</strong>
+                        <p>View product information</p>
+                    </div>
+                    <div><strong>Reserve with ease</strong>
+                        <p>Request items before traveling</p>
+                    </div>
+                    <div><strong>Save a trip</strong>
+                        <p>Wait for store confirmation</p>
+                    </div>
+                </div>
+
+                <section class="catalog" id="catalog">
+                    <div class="heading">
+                        <div>
+                            <div class="eyebrow">Everyday essentials</div>
+                            <h2>A little of everything you need.</h2>
+                        </div>
+                        <input id="search" type="search" placeholder="Search products…" aria-label="Search products">
+                    </div>
+                    <div class="filters" id="filters"></div>
+                    <p style="font-size:12px">Sample catalog · Prices in Philippine pesos (₱)</p>
+                    <div class="grid" id="products"></div>
+                </section>
+            </main>
+
+            <section class="how" id="how">
+                <div class="container">
+                    <div class="eyebrow">A little guidance before your first visit</div>
+                    <h2>Your first reservation, step by step.</h2>
+                    <p class="how-intro">See exactly where to click and what happens next. Watch the walkthrough, or
+                        choose a
+                        step to jump straight to it.</p>
+                    <div class="how-layout">
+                        <div>
+                            <figure class="walkthrough">
+                                <div class="walkthrough-bar"><strong><span class="walkthrough-dot"
+                                            aria-hidden="true"></span>See
+                                        it in action</strong><span>36 seconds · Captioned</span></div>
+                                <video id="howVideo" controls playsinline preload="metadata"
+                                    poster="assets/images/walkthrough-poster.jpg"
+                                    aria-label="How to reserve an item at Abdel Dry Goods"
+                                    aria-describedby="howVideoDescription">
+                                    <source src="assets/video/reservation-walkthrough.webm" type="video/webm">
+                                    <track src="assets/video/reservation-walkthrough.en.vtt" kind="captions"
+                                        srclang="en" label="English" default>
+                                    Your browser does not support this video. Follow the four steps or read the
+                                    transcript
+                                    below.
+                                </video>
+                                <figcaption id="howVideoDescription">A walkthrough of this page using a sample Bluetooth
+                                    Speaker
+                                    reservation. No sound needed; instructions appear on screen.</figcaption>
+                            </figure>
+                            <p id="howVideoMessage" role="status" hidden></p>
+                            <details class="how-transcript">
+                                <summary>Read the video transcript</summary>
+                                <ol>
+                                    <li>Search for Bluetooth Speaker in the catalog. Check the price and available
+                                        stock, then
+                                        select View product.</li>
+                                    <li>Select Reserve this item. Enter your name, mobile number, quantity, and pickup
+                                        date.
+                                        Check the total and save the reservation request.</li>
+                                    <li>Open My reservations to find your reference and Pending status. The owner
+                                        reviews your
+                                        request. Check again for Approved before making the trip. Owner demo lets you
+                                        simulate
+                                        approval.</li>
+                                    <li>After approval, visit on your pickup date to inspect, pay for, and collect your
+                                        item.
+                                        The owner marks the reservation Collected.</li>
+                                </ol>
+                            </details>
+                        </div>
+                        <div>
+                            <ol class="how-steps" aria-label="Walkthrough chapters">
+                                <li><button class="how-step" type="button" data-video-time="0"
+                                        aria-controls="howVideo"><span class="how-step-number"
+                                            aria-hidden="true">01</span><span class="how-step-copy"><span
+                                                class="how-step-title">Find your item <span
+                                                    class="how-step-time">0:00</span></span><span
+                                                class="how-step-description">Search or filter the catalog. Check the
+                                                price and
+                                                stock, then select <strong>View product</strong>.</span></span></button>
+                                </li>
+                                <li><button class="how-step" type="button" data-video-time="8"
+                                        aria-controls="howVideo"><span class="how-step-number"
+                                            aria-hidden="true">02</span><span class="how-step-copy"><span
+                                                class="how-step-title">Send your request <span
+                                                    class="how-step-time">0:08</span></span><span
+                                                class="how-step-description">Select <strong>Reserve this item</strong>.
+                                                Add your
+                                                details, quantity, and pickup date, then save your
+                                                request.</span></span></button></li>
+                                <li><button class="how-step" type="button" data-video-time="18"
+                                        aria-controls="howVideo"><span class="how-step-number"
+                                            aria-hidden="true">03</span><span class="how-step-copy"><span
+                                                class="how-step-title">Wait for approval <span
+                                                    class="how-step-time">0:18</span></span><span
+                                                class="how-step-description">Check <strong>My reservations</strong> for
+                                                your
+                                                reference and status. Wait for <strong>Approved</strong> before
+                                                traveling.</span></span></button></li>
+                                <li><button class="how-step" type="button" data-video-time="28"
+                                        aria-controls="howVideo"><span class="how-step-number"
+                                            aria-hidden="true">04</span><span class="how-step-copy"><span
+                                                class="how-step-title">Visit, pay, and collect <span
+                                                    class="how-step-time">0:28</span></span><span
+                                                class="how-step-description">Visit on your pickup date, inspect your
+                                                item, and
+                                                pay in store. The owner marks your reservation
+                                                <strong>Collected</strong>.</span></span></button></li>
+                            </ol>
+                            <div class="how-actions"><a href="#catalog" class="button">Try a reservation ↗</a><button
+                                    type="button" class="how-help" onclick="inquiry()">Ask a question</button></div>
+                            <p class="how-note">Trying the demo? Requests stay in this browser. Use <strong>Owner
+                                    demo</strong>
+                                at the bottom of the page to practice approval. Payment and pickup happen in store.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <main>
+                <section class="about" id="about">
+                    <div class="about-box">
+                        <div class="eyebrow" style="color:#adc9e9">Serving communities since 2019</div>
+                        <h2>A local store.<br>A closer connection.</h2>
+                        <p>Abdel Dry Goods started with mobile phones and accessories, then expanded into radios,
+                            Bluetooth
+                            speakers, and lighting equipment.</p>
+                        <p>The proposed system helps customers from distant, mountainous, and coastal communities check
+                            items
+                            before traveling.</p>
+                    </div>
+                    <div>
+                        <div class="eyebrow">Here to help</div>
+                        <h2>Questions before your trip?</h2>
+                        <p>Ask about products or minor mobile phone repairs, including rebooting, LCD replacement, and
+                            basic
+                            troubleshooting.</p>
+                        <button onclick="inquiry()">Send an inquiry ↗</button>
+                        <p style="font-size:12px">In-store payment and pickup only. Online payments and home delivery
+                            are
+                            outside the proposal’s scope.</p>
+                    </div>
+                </section>
+            </main>
+
+            <main>
+                <section id="shop-location" aria-labelledby="shop-location-title"
+                    style="margin:24px 0 48px;scroll-margin-top:115px">
+                    <h2 id="shop-location-title">Shop location</h2>
+                    <p>HF4C+5J4, Poblacion, Santa Maria, Davao Occidental</p>
+                    <iframe title="Map of Abdel Dry Goods Trading"
+                        src="https://maps.google.com/maps?q=HF4C%2B5J4%2C%20Poblacion%2C%20Santa%20Maria%2C%20Davao%20Occidental&amp;z=17&amp;output=embed"
+                        loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+                        style="display:block;width:100%;height:clamp(250px,45vw,380px);border:1px solid #d3e0f2;border-radius:12px;margin:16px 0;background:#eaf2ff"
+                        allowfullscreen></iframe>
+                    <a class="button"
+                        href="https://www.google.com/maps/dir/?api=1&amp;destination=HF4C%2B5J4%2C%20Poblacion%2C%20Santa%20Maria%2C%20Davao%20Occidental"
+                        target="_blank" rel="noopener noreferrer">Get directions</a>
+                    <a class="button secondary"
+                        href="https://www.google.com/maps/search/?api=1&amp;query=HF4C%2B5J4%2C%20Poblacion%2C%20Santa%20Maria%2C%20Davao%20Occidental"
+                        target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+                </section>
+            </main>
+
+            <footer>
+                Abdel Reservix<br>
+
+                <button class="secondary" id="storeOwnerButton" data-admin-page="admin.html#reservationSection" hidden
+                    onclick="owner()">Admin dashboard</button>
+                <button class="secondary" onclick="showInquiries()">My inquiries</button>
+            </footer>
+        </div>
+    </div>
+
+    <dialog id="dialog">
+        <div class="dialog-head">
+            <h2 id="dialogTitle"></h2>
+            <button class="close" aria-label="Close" onclick="dialog.close()">×</button>
+        </div>
+        <div id="dialogContent"></div>
+    </dialog>
+
+    <script src="assets/js/data/product-images.js"></script>
+    <script>
+        const items = [
+            { id: 1, name: "Bluetooth Speaker", category: "Audio", price: 850, icon: "🔊", description: "Portable audio for everyday listening.", available: true },
+            { id: 2, name: "Solar Light Bulb", category: "Lighting", price: 350, icon: "💡", description: "A lighting option for home and outdoor use.", available: true },
+            { id: 3, name: "Rechargeable Flashlight", category: "Lighting", price: 280, icon: "🔦", description: "Portable lighting for work and travel.", available: true },
+            { id: 4, name: "Phone Accessories", category: "Accessories", price: 150, icon: "🎧", description: "Explore accessories for your mobile phone.", available: true },
+            { id: 5, name: "Mobile Phone", category: "Phones", price: 4500, icon: "📱", description: "Stay connected with an everyday phone.", available: true },
+            { id: 6, name: "AM/FM Radio", category: "Audio", price: 650, icon: "📻", description: "Listen to music, local news, and updates.", available: true },
+            { id: 7, name: "Rechargeable Headlight", category: "Lighting", price: 320, icon: "🔦", description: "Hands-free lighting for outdoor tasks.", available: false },
+            { id: 8, name: "Diving Light", category: "Lighting", price: 780, icon: "🔦", description: "Explore lighting equipment for diving.", available: true }
+        ];
+        items.push(...[{ "id": 22, "name": "USB Keyboard", "category": "Accessories", "price": 350, "icon": "⌨️", "description": "Wired USB keyboard for compatible computers. Confirm layout and compatibility in store. Sample price; confirm price and stock with the store.", "available": false, "stock": 0, "remaining": 0, "used": 0 }, { "id": 23, "name": "Adjustable Phone Stand", "category": "Accessories", "price": 120, "icon": "📱", "description": "Desk stand for compatible mobile phones. Confirm size and adjustment options in store. Sample price; confirm price and stock with the store.", "available": false, "stock": 0, "remaining": 0, "used": 0 }, { "id": 24, "name": "Portable Mini Fan", "category": "Accessories", "price": 280, "icon": "🌀", "description": "Compact fan for everyday use. Confirm power source and available models in store. Sample price; confirm price and stock with the store.", "available": false, "stock": 0, "remaining": 0, "used": 0 }]);
+        let selected = "All";
+        const dialog = document.getElementById("dialog");
+        const content = document.getElementById("dialogContent");
+        const peso = n => "₱" + n.toLocaleString("en-PH");
+        const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+        function get(key) {
+            try { const value = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(value) ? value : [] }
+            catch { return [] }
+        }
+        function save(key, data) {
+            try { localStorage.setItem(key, JSON.stringify(data)); return true }
+            catch { alert("Browser storage is unavailable. The request could not be saved."); return false }
+        }
+        function openDialog(title, html) {
+            document.getElementById("dialogTitle").textContent = title;
+            content.innerHTML = html;
+            if (!dialog.open) dialog.showModal();
+        }
+        function count() {
+            const n = get("abdelBookings").length;
+            document.getElementById("count").textContent = n ? "(" + n + ")" : "";
+        }
+        function render() {
+            const term = document.getElementById("search").value.toLowerCase();
+            const filtered = items.filter(p => (selected === "All" || p.category === selected) && (p.name + " " + p.description).toLowerCase().includes(term));
+            document.getElementById("products").innerHTML = filtered.map(p => `
+<article class="card">
+<div class="image"><span class="badge">${p.available ? "● Available" : "○ Unavailable"}</span>${productVisual(p)}</div>
+<div class="card-body">
+<span class="category">${p.category === "Lighting" ? "Lights" : p.category}</span>
+<h3>${escapeHTML(p.name)}</h3>${p.variant_label ? '<p>' + escapeHTML(p.variant_label) + '</p>' : ''}<p>${escapeHTML(p.description)}</p>
+<div class="price">${peso(p.price)}</div>
+<button onclick="details(${p.id})">View product ↗</button>
+</div></article>`).join("") || '<p class="empty">No matching products found.</p>';
+            document.querySelectorAll(".filters button").forEach(b => {
+                b.classList.toggle("active", b.dataset.category === selected);
+                b.setAttribute("aria-pressed", b.dataset.category === selected);
+            });
+        }
+        function details(id) {
+            const p = items.find(x => x.id === id);
+            openDialog(p.name, `
+${p.variant_label ? '<p>' + escapeHTML(p.variant_label) + '</p>' : ''}<p>${escapeHTML(p.description)}</p>
+<h3>${peso(p.price)} · Sample price</h3>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"><button ${p.available ? "" : "disabled"} onclick="reserve(${id})">${p.available ? "Reserve this item" : "Currently unavailable"}</button>
+<button class="secondary" onclick="inquiry(${id})">Ask a question</button></div>
+<div class="image" style="border-radius:10px">${productVisual(p)}</div>
+<p class="info">Illustrative product photos and information. Actual specifications, prices, and availability require confirmation from the store.</p>
+`);
+        }
+        function reserve(id) {
+            const p = items.find(x => x.id === id);
+            const d = new Date();
+            const min = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+            openDialog("Reserve your item", `
+<p><strong>${p.name}</strong> · ${peso(p.price)} per unit</p>
+<form id="reservationForm">
+<label for="customer">Your name</label>
+<input id="customer" name="customer" maxlength="80" autocomplete="name" required>
+<label for="phone">Mobile number</label>
+<input id="phone" name="phone" type="tel" pattern="^[0-9+() -]{7,20}$" autocomplete="tel" required>
+<label for="quantity">Quantity</label>
+<input id="quantity" name="quantity" type="number" value="1" min="1" max="10" required>
+<label for="pickup">Preferred pickup date</label>
+<input id="pickup" name="pickup" type="date" min="${min}" required>
+<p class="info">Demo only. Your request is saved in this browser and is not sent to the store.</p>
+<button>Save reservation request</button>
+</form>`);
+            document.getElementById("reservationForm").onsubmit = e => {
+                e.preventDefault();
+                const data = Object.fromEntries(new FormData(e.target));
+                const record = { ...data, item: id, id: "AD-" + Date.now().toString(36).toUpperCase(), status: "Pending" };
+                if (save("abdelBookings", [record, ...get("abdelBookings")])) {
+                    count();
+                    showReservations();
+                }
+            };
+        }
+        function bookingHTML(r, admin = false) {
+            const p = items.find(x => x.id === r.item);
+            return `<div class="record">
+<strong>${p.name}</strong> <span class="status" data-reservation-status="${escapeHTML(r.status)}">${escapeHTML(r.status)}</span>
+<p>Reference: ${r.id}</p>
+<p>${escapeHTML(r.customer)} · Quantity: ${r.quantity}</p>
+<p>Pickup: ${escapeHTML(r.pickup)} · Sample total: ${peso(p.price * Number(r.quantity))}</p>
+${admin ? `<p>Contact: ${escapeHTML(r.phone)}</p>
+<button onclick="update('${r.id}','Approved')">Approve</button>
+<button class="secondary" onclick="update('${r.id}','Rejected')">Reject</button>` : ""}
+</div>`;
+        }
+        function showReservations() {
+            const rows = get("abdelBookings");
+            openDialog("My reservations", `
+<p class="info">Local demo records. Owner approval can be simulated using the owner demo.</p>
+${rows.length ? rows.map(r => bookingHTML(r)).join("") : "<p>No reservations yet. Browse the catalog to create one.</p>"}`);
+        }
+        function owner() {
+            const rows = get("abdelBookings");
+            openDialog("Owner demo", `
+<p class="info">Public frontend simulation without authentication. Changes affect this browser only.</p>
+<button class="secondary" onclick="showInquiries(true)">Manage inquiries</button>
+${rows.length ? rows.map(r => bookingHTML(r, true)).join("") : "<p>No reservation requests yet.</p>"}`);
+        }
+        function update(id, status) {
+            const rows = get("abdelBookings");
+            rows.find(r => r.id === id).status = status;
+            if (save("abdelBookings", rows)) owner();
+        }
+        function inquiry(id) {
+            openDialog("Send an inquiry", `
+<form id="inquiryForm">
+<label for="iname">Your name</label>
+<input id="iname" name="name" maxlength="80" required>
+<label for="icontact">Contact number</label>
+<input id="icontact" name="contact" type="tel" pattern="^[0-9+() -]{7,20}$" required>
+<label for="subject">Product or service</label>
+<select id="subject" name="subject">
+<option>General question / phone repair</option>
+${items.map(p => `<option ${p.id === id ? "selected" : ""}>${p.name}</option>`).join("")}
+</select>
+<label for="question">Your question</label>
+<textarea id="question" name="question" rows="4" maxlength="1000" required></textarea>
+<p class="info">Demo only. This message is saved locally and is not sent to Abdel Dry Goods.</p>
+<button>Save demo inquiry</button>
+</form>`);
+            document.getElementById("inquiryForm").onsubmit = e => {
+                e.preventDefault();
+                const data = { ...Object.fromEntries(new FormData(e.target)), id: Date.now(), reply: "" };
+                if (save("abdelQuestions", [data, ...get("abdelQuestions")])) showInquiries();
+            };
+        }
+        function showInquiries(admin = false) {
+            const rows = get("abdelQuestions");
+            openDialog(admin ? "Owner inquiries" : "My inquiries", `
+<p class="info">Messages and replies exist only in this browser.</p>
+${rows.length ? rows.map(r => `
+<div class="record">
+<strong>${escapeHTML(r.subject)}</strong>
+<p>${escapeHTML(r.name)}${admin ? " · " + escapeHTML(r.contact) : ""}</p>
+<p>${escapeHTML(r.question)}</p>
+${r.reply ? `<p><strong>Demo reply:</strong> ${escapeHTML(r.reply)}</p>` : ""}
+${admin ? `<form onsubmit="reply(event,${r.id})">
+<label>Owner reply<textarea name="reply" maxlength="1000" required>${escapeHTML(r.reply)}</textarea></label>
+<button>Save reply</button></form>`: ""}
+</div>`).join("") : "<p>No inquiries yet.</p>"}`);
+        }
+        function reply(e, id) {
+            e.preventDefault();
+            const rows = get("abdelQuestions");
+            rows.find(r => r.id === id).reply = new FormData(e.target).get("reply");
+            if (save("abdelQuestions", rows)) showInquiries(true);
+        }
+        document.getElementById("filters").innerHTML = ["All", "Phones", "Accessories", "Audio", "Lighting"].map(c => `<button onclick="selected=this.dataset.category;render()" data-category="${c}">${c === "Lighting" ? "Lights" : c}</button>`).join("");
+        document.getElementById("search").addEventListener("input", render);
+        render();
+        count();
+    </script>
+    <script>
+        // Local inventory and reservation workflow. No requests are sent to a server.
+        const storedInventory = get('abdelInventory');
+        items.forEach(p => {
+            p.stock = p.available ? 10 : 0;
+            const saved = storedInventory.find(s => s.id === p.id);
+            if (saved && Number.isInteger(saved.stock) && saved.stock >= 0 && Number.isFinite(saved.price) && saved.price > 0) {
+                Object.assign(p, { stock: saved.stock, price: saved.price, available: !!saved.available });
+            }
+        });
+        function localDate() {
+            const d = new Date();
+            return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+        }
+        function usedStock(id) {
+            return get('abdelBookings').filter(r => r.item === id && ['Pending', 'Approved', 'Collected'].includes(r.status))
+                .reduce((sum, r) => sum + (Number(r.quantity) || 0), 0);
+        }
+        function remaining(id) {
+            const p = items.find(p => p.id === id);
+            return p ? Math.max(0, p.stock - usedStock(id)) : 0;
+        }
+        const baseRender = render;
+        render = function () {
+            baseRender();
+            document.querySelectorAll('#products .card').forEach(card => {
+                const id = Number(card.querySelector('button').getAttribute('onclick').match(/\d+/)[0]);
+                const p = items.find(p => p.id === id);
+                card.querySelector('.badge').textContent = p.available && remaining(id) ? `${remaining(id)} available` : 'Unavailable';
+            });
+        };
+        const baseDetails = details;
+        details = function (id) {
+            if (!items.some(p => p.id === id)) return;
+            baseDetails(id);
+            if (!remaining(id)) {
+                const button = content.querySelector('button');
+                button.disabled = true;
+                button.textContent = 'Currently unavailable';
+            }
+        };
+        const baseReserve = reserve;
+        reserve = function (id) {
+            const p = items.find(p => p.id === id);
+            if (!p || !p.available || !remaining(id)) { alert('This item is unavailable.'); return; }
+            baseReserve(id);
+            const form = document.getElementById('reservationForm');
+            form.elements.quantity.max = Math.min(10, remaining(id));
+            const total = document.createElement('p');
+            total.className = 'info'; total.setAttribute('aria-live', 'polite');
+            form.elements.quantity.after(total);
+            const refreshTotal = () => { total.textContent = `Total: ${peso(p.price * Number(form.elements.quantity.value))} · ${remaining(id)} units available`; };
+            form.elements.quantity.addEventListener('input', refreshTotal); refreshTotal();
+            form.onsubmit = e => {
+                e.preventDefault();
+                const data = Object.fromEntries(new FormData(form));
+                const quantity = Number(data.quantity);
+                if (!form.reportValidity() || !data.customer.trim() || !p.available || !Number.isInteger(quantity) || quantity < 1 || quantity > 10 || quantity > remaining(id) || data.pickup < localDate()) {
+                    alert('Enter your name, a valid pickup date, and a quantity within the available stock.'); return;
+                }
+                const record = {
+                    ...data, customer: data.customer.trim(), quantity, item: id, unitPrice: p.price,
+                    id: 'AD-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 7).toUpperCase(), status: 'Pending'
+                };
+                if (save('abdelBookings', [record, ...get('abdelBookings')])) { count(); render(); showReservations(); }
+            };
+        };
+        bookingHTML = function (r, admin = false) {
+            const p = items.find(p => p.id === r.item);
+            if (!p) return '';
+            // Serialize identifiers as JS strings and escape them for HTML attributes.
+            const key = escapeHTML(JSON.stringify(String(r.id)));
+            return `<div class="record"><strong>${escapeHTML(p.name)}</strong> <span class="status" data-reservation-status="${escapeHTML(r.status)}">${escapeHTML(r.status)}</span>
+    <p>Reference: ${escapeHTML(r.id)}</p><p>${escapeHTML(r.customer)} · Quantity: ${escapeHTML(r.quantity)}</p>
+    <p>Pickup: ${escapeHTML(r.pickup)} · Total: ${peso((r.unitPrice ?? p.price) * Number(r.quantity))}</p>
+    ${admin ? `<p>Contact: ${escapeHTML(r.phone)}</p>` : ''}
+    ${admin && r.status === 'Pending' ? `<button onclick="update(${key},'Approved')">Approve</button><button class="secondary" onclick="update(${key},'Rejected')">Reject</button>` : ''}
+    ${admin && r.status === 'Approved' ? `<button onclick="update(${key},'Collected')">Mark collected</button>` : ''}
+    ${['Pending', 'Approved'].includes(r.status) ? `<button class="secondary" onclick="cancelReservation(${key},${admin})">Cancel reservation</button>` : ''}</div>`;
+        };
+        update = function (id, status) {
+            const rows = get('abdelBookings'), r = rows.find(r => r.id === id);
+            if (!r || !((r.status === 'Pending' && ['Approved', 'Rejected'].includes(status)) || (r.status === 'Approved' && status === 'Collected'))) return;
+            r.status = status;
+            if (save('abdelBookings', rows)) { render(); count(); owner(); }
+        };
+        function cancelReservation(id, admin) {
+            const rows = get('abdelBookings'), r = rows.find(r => r.id === id);
+            if (!r || !['Pending', 'Approved'].includes(r.status)) return;
+            r.status = 'Cancelled';
+            if (save('abdelBookings', rows)) { render(); count(); admin ? owner() : showReservations(); }
+        }
+        const baseOwner = owner;
+        owner = function () {
+            baseOwner();
+            const button = document.createElement('button'); button.className = 'secondary'; button.textContent = 'Manage inventory';
+            button.onclick = manageInventory; content.querySelector('button').after(button);
+        };
+        function manageInventory() {
+            openDialog('Manage inventory', `<p class="info">Total supplied includes reserved and collected units. Cancelled and rejected requests release stock. All changes stay in this browser.</p>
+    <form id="inventoryForm">${items.map(p => `<div class="record"><strong>${escapeHTML(p.name)}</strong><p>${remaining(p.id)} available · ${usedStock(p.id)} reserved or collected</p>
+      <label for="stock-${p.id}">Total supplied</label><input id="stock-${p.id}" name="stock-${p.id}" type="number" min="${usedStock(p.id)}" max="1000000" step="1" value="${p.stock}" required>
+      <label for="price-${p.id}">Price (PHP)</label><input id="price-${p.id}" name="price-${p.id}" type="number" min="0.01" max="1000000" step="0.01" value="${p.price}" required>
+      <label><input name="available-${p.id}" type="checkbox" style="width:auto" ${p.available ? 'checked' : ''}> Accept reservations</label></div>`).join('')}
+      <button>Save inventory</button></form><button class="secondary" onclick="owner()">Back to owner demo</button>`);
+            document.getElementById('inventoryForm').onsubmit = e => {
+                e.preventDefault(); const data = new FormData(e.target);
+                const next = items.map(p => ({ id: p.id, stock: Number(data.get('stock-' + p.id)), price: Number(data.get('price-' + p.id)), available: data.has('available-' + p.id) }));
+                if (next.some(p => !Number.isInteger(p.stock) || p.stock < usedStock(p.id) || p.stock > 1000000 || !Number.isFinite(p.price) || p.price <= 0 || p.price > 1000000)) { alert('Enter valid prices and stock totals that cover existing reservations.'); return; }
+                if (save('abdelInventory', next)) { next.forEach(p => Object.assign(items.find(i => i.id === p.id), p)); render(); owner(); }
+            };
+        }
+        const baseInquiry = inquiry;
+        inquiry = function (id) {
+            baseInquiry(id);
+            const form = document.getElementById('inquiryForm'), submit = form.onsubmit;
+            form.onsubmit = e => {
+                if (!form.elements.name.value.trim() || !form.elements.question.value.trim()) { e.preventDefault(); alert('Enter your name and question.'); return; }
+                submit(e);
+            };
+        };
+        reply = function (e, id) {
+            e.preventDefault(); const rows = get('abdelQuestions'), row = rows.find(r => r.id === id);
+            const message = String(new FormData(e.target).get('reply') || '').trim();
+            if (!row || !message) { alert('Enter a reply.'); return; }
+            row.reply = message;
+            if (save('abdelQuestions', rows)) showInquiries(true);
+        };
+        window.addEventListener('storage', e => {
+            if (e.key === 'abdelInventory') get('abdelInventory').forEach(s => {
+                const p = items.find(p => p.id === s.id);
+                if (p && Number.isInteger(s.stock) && s.stock >= 0 & Number.isFinite(s.price) && s.price > 0) Object.assign(p, { stock: s.stock, price: s.price, available: !!s.available });
+            });
+            count(); render();
+        });
+        render();
+    </script>
+    <script src="assets/js/walkthrough.js"></script>
+</body>
+
+</html>
