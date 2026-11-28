@@ -1,0 +1,6 @@
+Options -Indexes
+DirectoryIndex Abdel.html
+<FilesMatch "\.(sql|md|json|lock|log|sqlite|sqlite3)$">
+    Require all denied
+</FilesMatch>
+

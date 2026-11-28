@@ -1,0 +1,6 @@
+.page-style-1 { font-size:12px }
+.page-style-2 { font-size:12px }
+.page-style-3 { color:#adc9e9 }
+.page-style-4 { font-size:12px }
+.page-style-5 { margin:24px 0 48px;scroll-margin-top:115px }
+.page-style-6 { display:block;width:100%;height:clamp(250px,45vw,380px);border:1px solid #d3e0f2;border-radius:12px;margin:16px 0;background:#eaf2ff }

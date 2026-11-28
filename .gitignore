@@ -1,0 +1,8 @@
+backend/config.php
+backend/*.sqlite*
+legacy/php/backend/config.php
+legacy/php/backend/*.sqlite*
+node_modules/
+*.log
+.env
+

@@ -1,0 +1,26 @@
+.pickup-calendar{background:#fff;border:1px solid #d8e3f2;border-radius:12px;padding:16px;margin:0 0 16px;color:#172b49}
+.pickup-calendar h2{margin:0;font-size:20px}
+.pickup-calendar-header{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:14px 0}
+.pickup-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.pickup-calendar button{padding:6px 4px;border:1px solid #d8e3f2;border-radius:6px;background:#f5f8fd;color:#173f75;min-height:38px;font-size:12px}
+.pickup-calendar-grid button[aria-pressed=true]{background:#173f75;color:white}
+.pickup-calendar-grid small{display:block;font-size:10px;overflow-wrap:anywhere}
+.pickup-calendar-details{border-top:1px solid #d8e3f2;margin-top:14px;padding-top:10px}
+.pickup-calendar-entry{padding:9px 0;border-bottom:1px solid #eaf2ff;overflow-wrap:anywhere}
+.pickup-calendar-entry span,.pickup-calendar-entry small{display:block}
+@media(max-width:500px){.pickup-calendar{padding:10px}.pickup-calendar-grid{gap:2px}.pickup-calendar-grid button{padding:4px 1px}.pickup-calendar-grid small{font-size:9px}}
+.pickup-calendar-entry { margin: 10px 0; padding: 12px 14px; border: 1px solid #d8e3f2; border-radius: 10px; background: #f5f8fd; }
+.pickup-entry-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pickup-entry-status { border-radius: 20px; padding: 4px 9px; font-size: 12px; font-weight: 600; }
+.pickup-entry-status.is-approved { color: #173f75; background: #e3eeff; }
+.pickup-entry-status.is-pending { color: #654313; background: #fff0d1; }
+.pickup-entry-facts { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 10px 0 0; }
+.pickup-entry-facts > div { min-width: 0; }
+.pickup-entry-facts dt { color: #475b76; font-size: 12px; }
+.pickup-entry-facts dd { margin: 3px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.pickup-entry-facts > div:last-child dd { font-family: monospace; font-size: 12px; }
+@media (max-width: 480px) { .pickup-entry-facts > div:last-child { flex-basis: 100%; } }
+
+.pickup-entry-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pickup-entry-actions button { padding: 8px 12px; background: white; }
+.pickup-entry-actions .pickup-entry-primary { background: #173f75; color: white; border-color: #173f75; }
