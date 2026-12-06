@@ -149,6 +149,7 @@ function renderAdmin() {
     adminElement('adminContent').innerHTML = adminState.tab === 'overview' ? adminOverview() : adminState.tab === 'inventory' ? '' : adminState.tab === 'reservations' ? adminToolbar('Search customer, product, or reference…', ['All', 'Pending', 'Approved', 'Collected', 'Rejected', 'Cancelled']) : adminToolbar('Search customer or question…', ['All', 'Awaiting reply', 'Replied']);
     if (adminState.tab === 'inventory') window.mountInventorySku?.(adminElement('adminContent'), {
         products: items, rpc: storeRpc, refresh: loadAdminDashboard,
+        uploadPhoto: file => window.uploadSkuPhoto(file, getStoreSupabase(), accountState.user.id),
         photo: product => {
             const holder = document.createElement('div');
             holder.innerHTML = adminProductThumbnail(product, 64);

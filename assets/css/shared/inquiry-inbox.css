@@ -59,3 +59,44 @@ dialog.inbox-viewer { max-width:96vw; max-height:94vh; width:auto; }
     font-size: 12px;
     text-decoration: underline;
 }
+
+dialog > :is(.dialog-head, .management-dialog-header, .sku-dialog-header) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    background: white;
+    padding-block: 4px 8px;
+}
+dialog > :is(.dialog-head, .management-dialog-header, .sku-dialog-header) > button {
+    flex: 0 0 auto;
+    width: 44px;
+    min-height: 44px;
+    margin: 0 0 0 auto;
+    padding: 0;
+}
+.inbox-viewer > button:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: block;
+    margin-inline-start: auto;
+}
+
+dialog[open] button.dialog-corner-close {
+    position: fixed;
+    z-index: 10;
+    top: var(--dialog-close-top);
+    left: var(--dialog-close-left);
+    right: auto;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #fff;
+    box-shadow: none;
+}
+dialog.inbox-viewer[open] button.dialog-corner-close { font-size: 12px; }

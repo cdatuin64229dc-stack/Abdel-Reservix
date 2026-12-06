@@ -26,7 +26,33 @@
         bytes[8] = (bytes[8] & 63) | 128;
         return Array.from(bytes,(byte,index) => ([4,6,8,10].includes(index) ? '-' : '') + byte.toString(16).padStart(2,'0')).join('');
     }
-    window.mountInventorySku = (host, {products, rpc, refresh, photo}) => {
+    window.uploadSkuPhoto = async function (file,client,userId) {
+        if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10*1024*1024) {
+            throw new Error('Choose a JPG, PNG, or WebP photo up to 10 MB.');
+        }
+        const bitmap = await createImageBitmap(file);
+        const canvas = document.createElement('canvas');
+        try {
+            const scale = Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+            canvas.width = Math.max(1,Math.round(bitmap.width*scale));
+            canvas.height = Math.max(1,Math.round(bitmap.height*scale));
+            const context = canvas.getContext('2d');
+            context.fillStyle = '#fff';
+            context.fillRect(0,0,canvas.width,canvas.height);
+            context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+        } finally { bitmap.close(); }
+        const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',.85));
+        if (!blob || blob.size > 3*1024*1024) throw new Error('Choose a smaller photo.');
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        const hex = Array.from(bytes,value => value.toString(16).padStart(2,'0')).join('');
+        const name = [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+        const path = userId + '/' + name + '.jpg';
+        const {error} = await client.storage.from('abdel-product-images').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+        if (error) throw error;
+        return path;
+    };
+
+    window.mountInventorySku = (host, {products, rpc, refresh, photo, uploadPhoto}) => {
         if (!host || !products.some(product => product.sku)) return;
         host.querySelector('.sku-inventory')?.remove();
         const panel = make('section');
@@ -88,7 +114,12 @@
         let lastAttempt = null;
 
         function show(title, content) {
-            dialog.replaceChildren(make('h2',title),content,button('Close',() => dialog.close()));
+            const heading = make('div');
+            heading.className = 'sku-dialog-header';
+            const close = button('×',() => dialog.close());
+            close.setAttribute('aria-label','Close');
+            heading.append(make('h2',title),close);
+            dialog.replaceChildren(heading,content);
             if (!dialog.open) dialog.showModal();
         }
 
@@ -152,10 +183,32 @@
             field(form,'Description','description','text',product?.description);
             const available = field(form,'Accept reservations','available','checkbox');
             available.checked = product?.available ?? true;
+            if (uploadPhoto) {
+                const picker = field(form,'Product photo','photo','file');
+                picker.accept = 'image/jpeg,image/png,image/webp';
+                const preview = make('img');
+                preview.alt = 'Product photo preview';
+                const existing = product && photo?.(product);
+                if (existing) preview.src = existing;
+                preview.hidden = !existing;
+                form.append(preview);
+                let url;
+                picker.onchange = () => {
+                    if (url) URL.revokeObjectURL(url);
+                    url = picker.files[0] ? URL.createObjectURL(picker.files[0]) : null;
+                    preview.hidden = !(url || existing);
+                    if (!preview.hidden) preview.src = url || existing;
+                };
+                dialog.addEventListener('close', () => { if (url) URL.revokeObjectURL(url); }, {once:true});
+            }
+
             formAction(form,async values => {
                 const payload = Object.fromEntries(values);
+                const file = values.get('photo');
+                delete payload.photo;
+                const image = file?.size ? await uploadPhoto(file) : product?.image_path || '';
                 Object.assign(payload,{id:product?.id ?? null, price:Number(payload.price), stock:Number(payload.stock || 0),
-                    available:available.checked,image_path:product?.image_path || '',low_stock_threshold:product?.low_stock_threshold ?? 5});
+                    available:available.checked,image_path:image,low_stock_threshold:product?.low_stock_threshold ?? 5});
                 await rpc('abdel_sku_product_save',{p_product:payload});
                 dialog.close();
                 await refresh();
