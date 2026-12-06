@@ -41,7 +41,7 @@ const items = [
 <div class="image"><span class="badge">${p.available ? "● Available" : "○ Unavailable"}</span>${productVisual(p)}</div>
 <div class="card-body">
 <span class="category">${p.category === "Lighting" ? "Lights" : p.category}</span>
-<h3>${escapeHTML(p.name)}</h3>${productVariant(p) ? '<p>Color: ' + escapeHTML(productVariant(p)) + '</p>' : ''}<p>${escapeHTML(p.description)}</p>
+<h3>${escapeHTML(p.name)}</h3>${productVariant(p) ? '<p class="product-color">Color: ' + escapeHTML(productVariant(p)) + '</p>' : ''}<p class="product-description">${escapeHTML(p.description)}</p>
 <div class="price">${peso(p.price)}</div>
 <button onclick="details(${p.id})">View product ↗</button>
 </div></article>`).join("") || '<p class="empty">No matching products found.</p>';
