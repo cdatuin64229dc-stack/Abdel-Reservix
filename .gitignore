@@ -6,3 +6,14 @@ node_modules/
 *.log
 .env
 
+# Environment variants
+.env.*
+!.env.example
+
+# Database backups
+backups/
+*.dump
+
+# Supabase local temporary files
+supabase/.temp/
+supabase/.branches/
