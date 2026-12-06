@@ -33,7 +33,7 @@
             if (!items.some(p => p.id === id)) return;
             baseDetails(id);
             if (!remaining(id)) {
-                const button = content.querySelector('button');
+                const button = content.querySelector('[data-reserve-product]');
                 button.disabled = true;
                 button.textContent = 'Currently unavailable';
             }

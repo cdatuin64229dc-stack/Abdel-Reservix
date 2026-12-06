@@ -13,6 +13,8 @@
     });
     document.getElementById('filters').addEventListener('click',event=>{if(event.target.closest('button')){const active=links.find(link=>link.dataset.category===selected);if(active)activate(active);}});
     const accountButton=document.getElementById('storeAccountButton');
-    const syncAccount=()=>document.getElementById('customerAccountLabel').textContent=accountButton.textContent==='My account'?'My account':'Sign in / Create account';
+    const accountLabel=document.getElementById('customerAccountLabel');
+    if (!accountButton || !accountLabel) return;
+    const syncAccount=()=>accountLabel.textContent=accountButton.textContent==='My account'?'My account':'Sign in / Create account';
     new MutationObserver(syncAccount).observe(accountButton,{childList:true,characterData:true,subtree:true});syncAccount();
 })();

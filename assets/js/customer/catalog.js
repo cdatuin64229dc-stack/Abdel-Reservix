@@ -2,7 +2,7 @@ function renderProductHero() {
     if (!Object.keys(productImages).length) return;
     document.querySelector('.hero-art').innerHTML = [5, 1, 3, 2].map(id => {
         const product = items.find(p => p.id === id);
-        return `<figure class="hero-product">${productVisual(product, 'eager')}<figcaption>${escapeHTML(product.category)}</figcaption></figure>`;
+        return `<figure class="hero-product">${productVisual(product, 'eager')}<figcaption>${escapeHTML(product.category === 'Lighting' ? 'Lights' : product.category)}</figcaption></figure>`;
     }).join('');
 }
 
@@ -17,7 +17,7 @@ function count() {
 function render() {
     const term = document.getElementById('search').value.trim().toLowerCase();
     const filtered = items.filter(p => (selected === 'All' || p.category === selected) && (p.name + ' ' + p.description).toLowerCase().includes(term));
-    document.getElementById('products').innerHTML = filtered.map(p => `<article class="card"><div class="image"><span class="badge">${p.available && remaining(p.id) ? `${remaining(p.id)} available` : 'Unavailable'}</span>${productVisual(p)}</div><div class="card-body"><span class="category">${escapeHTML(p.category)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.description)}</p><div class="price">${peso(p.price)}</div><button onclick="details(${p.id})">View product ↗</button></div></article>`).join('') || '<p class="empty">No matching products found.</p>';
+    document.getElementById('products').innerHTML = filtered.map(p => `<article class="card"><div class="image"><span class="badge">${p.available && remaining(p.id) ? `${remaining(p.id)} available` : 'Unavailable'}</span>${productVisual(p)}</div><div class="card-body"><span class="category">${escapeHTML(p.category === 'Lighting' ? 'Lights' : p.category)}</span><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.description)}</p><div class="price">${peso(p.price)}</div><button onclick="details(${p.id})">View product ↗</button></div></article>`).join('') || '<p class="empty">No matching products found.</p>';
     document.querySelectorAll('.filters button').forEach(b => { const active = b.textContent === selected; b.classList.toggle('active', active); b.setAttribute('aria-pressed', String(active)); });
 }
 

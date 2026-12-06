@@ -527,18 +527,7 @@
             color: #ccd5df
         }
 
-        footer {
-            border-top: 1px solid #d5dce3;
-            padding: 25px;
-            text-align: center;
-            font-size: 12px;
-            color: #69748d
-        }
 
-        footer button {
-            font-size: 11px;
-            margin: 10px
-        }
 
         dialog {
             border: 0;
@@ -732,3 +721,31 @@
                 padding: 11px
             }
         }
+
+.product-variants { margin-block: 12px; }
+.product-variants > div { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.product-variants button { width:auto; margin:0; border:1px solid #cbd9ea; background:#fff; color:#243d5d; }
+.product-variants button[aria-pressed="true"]:not(:disabled) { border-color:#194a86; background:#e8f1fc; }
+.product-variants button:disabled { opacity:1; background:#f8fafc; color:#64748b; border-color:#e4e9ef; cursor:not-allowed; }
+
+
+.reservation-quantity { display:flex; align-items:stretch; gap:6px; margin-block:4px 12px; }
+.reservation-quantity button { width:44px; min-height:44px; margin:0; padding:0; }
+.reservation-quantity input { width:70px; margin:0; text-align:center; }
+.product-variants > span { color:#64748b; margin-inline-start:8px; }
+
+nav .nav-notifications { display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:44px; }
+nav .nav-notifications small:empty { display:none; }
+
+header > nav { gap: clamp(12px, 2vw, 24px); padding-block: 12px; flex-wrap: wrap; }
+.store-nav-links, .store-nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.store-nav-links a { padding: 7px 5px; white-space: nowrap; }
+.store-nav-actions button { width: auto; min-height: 42px; margin: 0; padding: 8px 12px; white-space: nowrap; }
+@media (max-width: 850px) {
+    .store-nav-links { display: none; }
+}
+@media (max-width: 600px) {
+    header > nav { padding: 10px 12px; gap: 8px; }
+    .store-nav-actions { gap: 5px; }
+    .store-nav-actions button { padding-inline: 8px; }
+}

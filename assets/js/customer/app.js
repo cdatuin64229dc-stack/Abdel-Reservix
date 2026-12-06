@@ -11,7 +11,7 @@ document.addEventListener('click', event => {
     if (button && pageActions[button.dataset.action]) pageActions[button.dataset.action]();
 });
 renderProductHero();
-document.getElementById('filters').innerHTML = ['All', 'Phones', 'Accessories', 'Audio', 'Lighting'].map(c => `<button onclick="selected=this.textContent;render()">${c}</button>`).join('');
+document.getElementById('filters').innerHTML = ['All', 'Phones', 'Accessories', 'Audio', 'Lighting'].map(c => `<button data-category="${c}" onclick="selected=this.dataset.category;render()">${c==="Lighting"?"Lights":c}</button>`).join('');
 document.getElementById('search').addEventListener('input', render);
 render(); count();
 api().catch(showConnectionStatus);

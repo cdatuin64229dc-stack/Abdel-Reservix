@@ -58,7 +58,7 @@ try {
     await until("typeof loadAdminDashboard==='function' && !adminState.loading");
     check(await evaluate("adminElement('adminShell').hidden && !adminElement('adminLoginForm').hidden"), 'Anonymous visitors saw private dashboard content.');
     await evaluate(`(() => {
-        const products=items.map(p=>({...p,stock:10,used:0,remaining:10}));
+        const products=items.map(p=>({...p,sku:"TEST-"+p.id,sku_category:"Accessories",stock:10,used:0,remaining:10}));
         const customer={id:'customer',name:'Test Customer',phone:'09000000000',email:'customer@example.test',role:'customer',verified:true};
         const owner={...customer,id:'owner',name:'Store Admin',email:'admin@example.test',role:'owner'};
         const rows=['Pending','Pending','Approved','Approved','Collected'].map((status,i)=>({id:'AD-TEST-'+i,item:i+1,customer:i===1?'<img src=x onerror=alert(1)>':'Test Customer',email:'customer@example.test',phone:'09000000000',quantity:1,pickup:localDate(1),unitPrice:850,status}));
@@ -76,9 +76,11 @@ try {
             adminMock.calls.push([name,p]);
             if(name==='abdel_bootstrap')return {data:{user:adminMock.user,products,bookingCount:0}};
             if(adminMock.denyAdmin || adminMock.user?.role!=='owner' || !adminMock.user?.verified)return {error:{message:'FORBIDDEN: Only the store owner can access this feature.'}};
+            if(name==='abdel_admin_data')return {data:{movements:[{id:1,kind:'Stock in',quantity:8,created_at:new Date().toISOString()},{id:2,kind:'Stock out',reason:'Physical Purchase',quantity:-3,transaction_reference:'SALE-1',created_at:new Date().toISOString()}]}};
             if(name==='abdel_reservations')return {data:rows};
             if(name==='abdel_inquiries')return {data:questions};
             if(name==='abdel_change_reservation'){rows.find(row=>row.id===p.p_id).status=p.p_status;return {data:null}};
+            if(name==='abdel_inventory_categories')return {data:[{name:'Accessories',prefix:'ACC'}]};
             if(name==='abdel_save_inventory'){p.p_products.forEach(change=>{const product=products.find(p=>p.id===change.id);Object.assign(product,change,{remaining:change.stock-product.used})});return {data:null}};
             if(name==='abdel_chat_send'){
                 const q=questions.find(q=>q.id===p.p_id);
@@ -121,12 +123,13 @@ try {
     await evaluate("document.querySelector('[data-reservation-id=AD-TEST-3][data-next-status=Cancelled]').click()");
     await until("adminMock.rows[3].status==='Cancelled' && !adminState.loading");
     check(await evaluate("adminMock.rows[3].status==='Cancelled'"), 'Cancellation failed.');
-    await evaluate("document.querySelector('[data-admin-tab=inventory]').click();adminElement('adminInventoryForm').elements['stock-1'].value='20';adminElement('adminInventoryForm').elements['price-1'].value='899';adminElement('adminInventoryForm').elements['available-1'].checked=false;adminElement('adminInventoryForm').requestSubmit()");
-    await until("adminMock.products[0].price===899 && !adminState.loading");
-    check(await evaluate("adminMock.products[0].stock===20 && !adminMock.products[0].available && adminMock.calls.findLast(([name])=>name==='abdel_save_inventory')[1].p_products.length===1"), 'Inventory edits incomplete.');
-    await evaluate("adminElement('adminInventoryForm').elements['stock-1'].value='25';document.dispatchEvent(new Event('visibilitychange'))");
-    await sleep(100);
-    check(await evaluate("adminElement('adminInventoryForm').elements['stock-1'].value==='25'"), 'Session recheck discarded unsaved inventory edits.');
+    await evaluate("openAdminTab('inventory')");
+    check(await evaluate("!document.getElementById('adminInventoryForm') && !!document.querySelector('.sku-table')"), 'Only the SKU inventory is shown.');
+    await evaluate("document.querySelector('[aria-label=\"Edit SKU for TEST-1\"]').click()");
+    await until("!!document.querySelector('.sku-inventory dialog form input[name=stock]')");
+    await evaluate("const stock=document.querySelector('.sku-inventory dialog input[name=stock]');stock.value='20';stock.form.requestSubmit()");
+    await until("adminMock.products[0].stock===20 && !adminState.loading");
+    check(await evaluate("adminMock.calls.findLast(([name])=>name==='abdel_save_inventory')[1].p_products.length===1"), 'SKU stock editor saves only the selected product.');
     await evaluate("document.querySelector('[data-admin-tab=inquiries]').click()");
     await until("document.querySelectorAll('.inbox-row').length===2");
     await evaluate("document.querySelector('.inbox-row').click()");
@@ -136,6 +139,15 @@ try {
     await evaluate("adminMock.denyAdmin=true;loadAdminDashboard()");
     check(await evaluate("adminElement('adminShell').hidden && adminState.reservations.length===0 && !adminElement('adminContent').textContent && !dialog.open"), 'Server denial left private data visible.');
     await evaluate('adminMock.denyAdmin=false;loadAdminDashboard()');
+    await evaluate("openAdminTab('reports')");
+    check(await evaluate("document.querySelectorAll('#reportStatuses tr').length===5 && document.querySelector('#reportTotals').textContent.includes('Available units')"), 'Reports displays reservation and inventory totals.');
+    check(await evaluate("document.getElementById('reportTo').value===new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Manila'}).format(new Date())"), 'Report end date defaults to today in Manila.');
+    await until("document.querySelectorAll('#reportGraphs .report-chart').length===5");
+    check(await evaluate("Array.from(document.querySelectorAll('#reportGraphs .report-column')).some(column=>column.querySelector('.report-column-label').textContent==='Units sold' && column.querySelector('.report-column-bar').textContent==='3')"), 'Physical purchase chart uses recorded stock out quantities.');
+    await evaluate("const range=document.querySelector('#reportChartsTitle + div select');range.value='Weekly';range.dispatchEvent(new Event('change'))");
+    check(await evaluate("(Date.parse(document.getElementById('reportTo').value)-Date.parse(document.getElementById('reportFrom').value))===6*86400000"),'Weekly report includes seven Manila dates.');
+    await evaluate("const reportStart=document.getElementById('reportFrom');reportStart.value='2099-01-01';reportStart.dispatchEvent(new Event('change'))");
+    check(await evaluate("Array.from(document.querySelectorAll('#reportStatuses td')).every(cell=>cell.textContent==='0')"), 'Reports date filter works.');
     await evaluate("openAdminTab('overview')");
     await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     check(await evaluate('document.documentElement.scrollWidth<=innerWidth'), 'Mobile overview overflow.');

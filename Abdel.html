@@ -25,12 +25,17 @@
     <header>
         <nav>
             <a class="logo" href="#">Abdel Reservix<small>DRY GOODS</small></a>
-            <a href="#catalog">Shop products</a>
-            <a href="#how">How it works</a>
-            <a href="#shop-location">Shop location</a>
-            <a href="#about">About us</a>
-            <button data-page-action="my-reservations">My reservations <span id="count"></span></button>
-            <button id="storeAccountButton" type="button">Sign in</button>
+            <div class="store-nav-links">
+                <a href="#how">How it works</a>
+                <a href="#shop-location">Shop location</a>
+                <a href="#about">About us</a>
+            </div>
+            <div class="store-nav-actions">
+                <button type="button" data-page-action="ask-question">Enquiry</button>
+                <button data-page-action="my-reservations">My reservations <span id="count"></span></button>
+                <button id="storeAccountButton" type="button">Sign in</button>
+                <button type="button" class="nav-notifications" data-page-action="notifications" aria-label="Notifications" title="Notifications"><span aria-hidden="true">&#128276;&#xfe0e;</span><small id="customerNotificationCount" aria-label="0 unread notifications"></small></button>
+            </div>
         </nav>
     </header>
 
@@ -48,17 +53,13 @@
                         Accessories</button>
                     <button type="button" data-category="Audio"><span aria-hidden="true">♫</span> Audio</button>
                     <button type="button" data-category="Lighting"><span aria-hidden="true">☼</span> Lights</button>
-                    <span class="customer-menu-heading account-divider">MY ACCOUNT</span>
+                    <span class="customer-menu-heading account-divider">REQUESTS &amp; UPDATES</span>
                     <button type="button" data-customer-action="reservations"><span aria-hidden="true">▤</span> My
                         reservations</button>
                     <button type="button" data-customer-action="inquiries"><span aria-hidden="true">✉</span>
                         Inquiry</button>
-                    <button type="button" data-customer-action="notifications"><span aria-hidden="true">♧</span>
-                        Notifications <small id="customerNotificationCount"
-                            aria-label="0 unread notifications"></small></button>
-                    <button type="button" data-customer-action="account"><span aria-hidden="true">○</span> <span
-                            id="customerAccountLabel">Sign in / Create account</span></button>
                     <a href="#how"><span aria-hidden="true">?</span> How it works</a>
+                    <a href="#how">How it works</a>
                     <a href="#shop-location">Shop location</a>
                     <a href="#about"><span aria-hidden="true">ⓘ</span> About us</a>
                 </nav>
@@ -102,12 +103,111 @@
                     </div>
                 </div>
 
+                <section class="how" id="how">
+                    <div class="container">
+                        <div class="eyebrow">A little guidance before your first visit</div>
+                        <h2>Your first reservation, step by step.</h2>
+                        <p class="how-intro">See exactly where to click and what happens next. Watch the walkthrough, or
+                            choose a
+                            step to jump straight to it.</p>
+                        <div class="how-layout">
+                            <div>
+                                <figure class="walkthrough">
+                                    <div class="walkthrough-bar"><strong><span class="walkthrough-dot"
+                                                aria-hidden="true"></span>See
+                                            it in action</strong><span>36 seconds · Captioned</span></div>
+                                    <video id="howVideo" controls playsinline preload="metadata"
+                                        poster="assets/images/walkthrough-poster.jpg"
+                                        aria-label="How to reserve an item at Abdel Dry Goods"
+                                        aria-describedby="howVideoDescription">
+                                        <source src="assets/video/reservation-walkthrough.webm" type="video/webm">
+                                        <track src="assets/video/reservation-walkthrough.en.vtt" kind="captions"
+                                            srclang="en" label="English" default>
+                                        Your browser does not support this video. Follow the four steps or read the
+                                        transcript
+                                        below.
+                                    </video>
+                                    <figcaption id="howVideoDescription">A walkthrough of this page using a sample Bluetooth
+                                        Speaker
+                                        reservation. No sound needed; instructions appear on screen.</figcaption>
+                                </figure>
+                                <p id="howVideoMessage" role="status" hidden></p>
+                                <details class="how-transcript">
+                                    <summary>Read the video transcript</summary>
+                                    <ol>
+                                        <li>Search for Bluetooth Speaker in the catalog. Check the price and available
+                                            stock, then
+                                            select View product.</li>
+                                        <li>Select Reserve this item. Enter your name, mobile number, quantity, and pickup
+                                            date.
+                                            Check the total and save the reservation request.</li>
+                                        <li>Open My reservations to find your reference and Pending status. The owner
+                                            reviews your
+                                            request. Check again for Approved before making the trip. Owner demo lets you
+                                            simulate
+                                            approval.</li>
+                                        <li>After approval, visit on your pickup date to inspect, pay for, and collect your
+                                            item.
+                                            The owner marks the reservation Collected.</li>
+                                    </ol>
+                                </details>
+                            </div>
+                            <div>
+                                <ol class="how-steps" aria-label="Walkthrough chapters">
+                                    <li><button class="how-step" type="button" data-video-time="0"
+                                            aria-controls="howVideo"><span class="how-step-number"
+                                                aria-hidden="true">01</span><span class="how-step-copy"><span
+                                                    class="how-step-title">Find your item <span
+                                                        class="how-step-time">0:00</span></span><span
+                                                    class="how-step-description">Search or filter the catalog. Check the
+                                                    price and
+                                                    stock, then select <strong>View product</strong>.</span></span></button>
+                                    </li>
+                                    <li><button class="how-step" type="button" data-video-time="8"
+                                            aria-controls="howVideo"><span class="how-step-number"
+                                                aria-hidden="true">02</span><span class="how-step-copy"><span
+                                                    class="how-step-title">Send your request <span
+                                                        class="how-step-time">0:08</span></span><span
+                                                    class="how-step-description">Select <strong>Reserve this item</strong>.
+                                                    Add your
+                                                    details, quantity, and pickup date, then save your
+                                                    request.</span></span></button></li>
+                                    <li><button class="how-step" type="button" data-video-time="18"
+                                            aria-controls="howVideo"><span class="how-step-number"
+                                                aria-hidden="true">03</span><span class="how-step-copy"><span
+                                                    class="how-step-title">Wait for approval <span
+                                                        class="how-step-time">0:18</span></span><span
+                                                    class="how-step-description">Check <strong>My reservations</strong> for
+                                                    your
+                                                    reference and status. Wait for <strong>Approved</strong> before
+                                                    traveling.</span></span></button></li>
+                                    <li><button class="how-step" type="button" data-video-time="28"
+                                            aria-controls="howVideo"><span class="how-step-number"
+                                                aria-hidden="true">04</span><span class="how-step-copy"><span
+                                                    class="how-step-title">Visit, pay, and collect <span
+                                                        class="how-step-time">0:28</span></span><span
+                                                    class="how-step-description">Visit on your pickup date, inspect your
+                                                    item, and
+                                                    pay in store. The owner marks your reservation
+                                                    <strong>Collected</strong>.</span></span></button></li>
+                                </ol>
+                                <div class="how-actions"><a href="#catalog" class="button">Try a reservation ↗</a><button
+                                        type="button" class="how-help" data-page-action="ask-question">Ask a question</button></div>
+                                <p class="how-note">Trying the demo? Requests stay in this browser. Use <strong>Owner
+                                        demo</strong>
+                                    at the bottom of the page to practice approval. Payment and pickup happen in store.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 <section class="catalog" id="catalog">
                     <div class="heading">
-                        <div>
-                            <div class="eyebrow">Everyday essentials</div>
-                            <h2>A little of everything you need.</h2>
-                        </div>
+
+                <div>
+                    <div class="eyebrow">Everyday essentials</div>
+                    <h2>A little of everything you need.</h2>
+                </div>
                         <input id="search" type="search" placeholder="Search products…" aria-label="Search products">
                     </div>
                     <div class="filters" id="filters"></div>
@@ -116,129 +216,6 @@
                 </section>
             </main>
 
-            <section class="how" id="how">
-                <div class="container">
-                    <div class="eyebrow">A little guidance before your first visit</div>
-                    <h2>Your first reservation, step by step.</h2>
-                    <p class="how-intro">See exactly where to click and what happens next. Watch the walkthrough, or
-                        choose a
-                        step to jump straight to it.</p>
-                    <div class="how-layout">
-                        <div>
-                            <figure class="walkthrough">
-                                <div class="walkthrough-bar"><strong><span class="walkthrough-dot"
-                                            aria-hidden="true"></span>See
-                                        it in action</strong><span>36 seconds · Captioned</span></div>
-                                <video id="howVideo" controls playsinline preload="metadata"
-                                    poster="assets/images/walkthrough-poster.jpg"
-                                    aria-label="How to reserve an item at Abdel Dry Goods"
-                                    aria-describedby="howVideoDescription">
-                                    <source src="assets/video/reservation-walkthrough.webm" type="video/webm">
-                                    <track src="assets/video/reservation-walkthrough.en.vtt" kind="captions"
-                                        srclang="en" label="English" default>
-                                    Your browser does not support this video. Follow the four steps or read the
-                                    transcript
-                                    below.
-                                </video>
-                                <figcaption id="howVideoDescription">A walkthrough of this page using a sample Bluetooth
-                                    Speaker
-                                    reservation. No sound needed; instructions appear on screen.</figcaption>
-                            </figure>
-                            <p id="howVideoMessage" role="status" hidden></p>
-                            <details class="how-transcript">
-                                <summary>Read the video transcript</summary>
-                                <ol>
-                                    <li>Search for Bluetooth Speaker in the catalog. Check the price and available
-                                        stock, then
-                                        select View product.</li>
-                                    <li>Select Reserve this item. Enter your name, mobile number, quantity, and pickup
-                                        date.
-                                        Check the total and save the reservation request.</li>
-                                    <li>Open My reservations to find your reference and Pending status. The owner
-                                        reviews your
-                                        request. Check again for Approved before making the trip. Owner demo lets you
-                                        simulate
-                                        approval.</li>
-                                    <li>After approval, visit on your pickup date to inspect, pay for, and collect your
-                                        item.
-                                        The owner marks the reservation Collected.</li>
-                                </ol>
-                            </details>
-                        </div>
-                        <div>
-                            <ol class="how-steps" aria-label="Walkthrough chapters">
-                                <li><button class="how-step" type="button" data-video-time="0"
-                                        aria-controls="howVideo"><span class="how-step-number"
-                                            aria-hidden="true">01</span><span class="how-step-copy"><span
-                                                class="how-step-title">Find your item <span
-                                                    class="how-step-time">0:00</span></span><span
-                                                class="how-step-description">Search or filter the catalog. Check the
-                                                price and
-                                                stock, then select <strong>View product</strong>.</span></span></button>
-                                </li>
-                                <li><button class="how-step" type="button" data-video-time="8"
-                                        aria-controls="howVideo"><span class="how-step-number"
-                                            aria-hidden="true">02</span><span class="how-step-copy"><span
-                                                class="how-step-title">Send your request <span
-                                                    class="how-step-time">0:08</span></span><span
-                                                class="how-step-description">Select <strong>Reserve this item</strong>.
-                                                Add your
-                                                details, quantity, and pickup date, then save your
-                                                request.</span></span></button></li>
-                                <li><button class="how-step" type="button" data-video-time="18"
-                                        aria-controls="howVideo"><span class="how-step-number"
-                                            aria-hidden="true">03</span><span class="how-step-copy"><span
-                                                class="how-step-title">Wait for approval <span
-                                                    class="how-step-time">0:18</span></span><span
-                                                class="how-step-description">Check <strong>My reservations</strong> for
-                                                your
-                                                reference and status. Wait for <strong>Approved</strong> before
-                                                traveling.</span></span></button></li>
-                                <li><button class="how-step" type="button" data-video-time="28"
-                                        aria-controls="howVideo"><span class="how-step-number"
-                                            aria-hidden="true">04</span><span class="how-step-copy"><span
-                                                class="how-step-title">Visit, pay, and collect <span
-                                                    class="how-step-time">0:28</span></span><span
-                                                class="how-step-description">Visit on your pickup date, inspect your
-                                                item, and
-                                                pay in store. The owner marks your reservation
-                                                <strong>Collected</strong>.</span></span></button></li>
-                            </ol>
-                            <div class="how-actions"><a href="#catalog" class="button">Try a reservation ↗</a><button
-                                    type="button" class="how-help" data-page-action="ask-question">Ask a question</button></div>
-                            <p class="how-note">Trying the demo? Requests stay in this browser. Use <strong>Owner
-                                    demo</strong>
-                                at the bottom of the page to practice approval. Payment and pickup happen in store.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <main>
-                <section class="about" id="about">
-                    <div class="about-box">
-                        <div class="page-style-3 eyebrow">Serving communities since 2019</div>
-                        <h2>A local store.<br>A closer connection.</h2>
-                        <p>Abdel Dry Goods started with mobile phones and accessories, then expanded into radios,
-                            Bluetooth
-                            speakers, and lighting equipment.</p>
-                        <p>The proposed system helps customers from distant, mountainous, and coastal communities check
-                            items
-                            before traveling.</p>
-                    </div>
-                    <div>
-                        <div class="eyebrow">Here to help</div>
-                        <h2>Questions before your trip?</h2>
-                        <p>Ask about products or minor mobile phone repairs, including rebooting, LCD replacement, and
-                            basic
-                            troubleshooting.</p>
-                        <button data-page-action="ask-question">Send an inquiry ↗</button>
-                        <p class="page-style-4">In-store payment and pickup only. Online payments and home delivery
-                            are
-                            outside the proposal’s scope.</p>
-                    </div>
-                </section>
-            </main>
 
             <main>
                 <section class="page-style-5" id="shop-location" aria-labelledby="shop-location-title"
@@ -259,13 +236,32 @@
                 </section>
             </main>
 
-            <footer>
-                Abdel Reservix<br>
+            <main>
+                <section class="about" id="about">
+                    <div class="about-box">
+                        <div class="page-style-3 eyebrow">Serving communities since 2019</div>
+                        <h2>A local store.<br>A closer connection.</h2>
+                        <p>Abdel Dry Goods started with mobile phones and accessories, then expanded into radios,
+                            Bluetooth
+                            speakers, and lighting equipment.</p>
+                        <p>The proposed system helps customers from distant, mountainous, and coastal communities check
+                            items
+                            before traveling.</p>
+                    </div>
+                    <div>
+                        <div class="eyebrow">Here to help</div>
+                        <h2>Questions before your trip?</h2>
+                        <p>Ask about products or minor mobile phone repairs, including rebooting, LCD replacement, and
+                            basic
+                            troubleshooting.</p>
+                        <button data-page-action="ask-question">Contact Abdel</button>
+                        <p class="page-style-4">In-store payment and pickup only. Online payments and home delivery
+                            are
+                            outside the proposal’s scope.</p>
+                    </div>
+                </section>
+            </main>
 
-                <button class="secondary" id="storeOwnerButton" data-admin-page="admin.html#reservationSection" hidden
-                    data-page-action="owner-dashboard">Admin dashboard</button>
-                <button class="secondary" data-page-action="my-inquiries">My inquiries</button>
-            </footer>
         </div>
     </div>
 

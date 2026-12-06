@@ -1,4 +1,5 @@
 const pageActions = {
+    'notifications': () => window.showNotifications(),
     'my-reservations': () => window.showReservations(),
     'ask-question': () => window.inquiry(),
     'owner-dashboard': () => window.owner(),

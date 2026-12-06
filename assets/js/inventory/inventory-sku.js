@@ -26,22 +26,6 @@
         bytes[8] = (bytes[8] & 63) | 128;
         return Array.from(bytes,(byte,index) => ([4,6,8,10].includes(index) ? '-' : '') + byte.toString(16).padStart(2,'0')).join('');
     }
-    function printLabel(product) {
-        const page = window.open('', '_blank');
-        if (!page) return;
-        page.opener = null;
-        page.document.title = product.sku;
-        const label = page.document.createElement('main');
-        label.style.cssText = 'font:16px system-ui;border:2px solid #172b49;width:fit-content;padding:18px';
-        for (const [tag, value] of [['p','Abdel Reservix Dry Goods'],['h1',product.sku],['p',product.name],['p',product.sku_model],['p',product.variant_label]]) {
-            if (!value) continue;
-            const line = page.document.createElement(tag);
-            line.textContent = value;
-            label.append(line);
-        }
-        page.document.body.append(label);
-        page.print();
-    }
     window.mountInventorySku = (host, {products, rpc, refresh, photo}) => {
         if (!host || !products.some(product => product.sku)) return;
         host.querySelector('.sku-inventory')?.remove();
@@ -61,7 +45,7 @@
             filters.append(wrapper);
             return select;
         }
-        const categoryOf = product => product.sku_category || product.category || 'Uncategorized';
+        const categoryOf = product => { const category = product.sku_category || product.category; return category === 'Lighting' ? 'Lights' : category || 'Uncategorized'; };
         const categories = [...new Set(products.filter(p => !p.archived && p.sku).map(categoryOf))].sort();
         const categoryFilter = filter('Category',[['','All categories'],...categories.map(value => [value,value])]);
         const stockFilter = filter('Available stock',[['','All stock levels'],['in','In Stock'],['low','Low Stock'],['out','Out of Stock']]);
@@ -147,7 +131,7 @@
             field(form,'Product name','name','text',product?.name).required = true;
             const listing = make('select');
             listing.name = 'category';
-            options(listing,['Phones','Accessories','Audio','Lighting'].map(v => [v,v]));
+            options(listing,['Phones','Accessories','Audio','Lighting'].map(v => [v,v === 'Lighting' ? 'Lights' : v]));
             listing.value = product?.category || 'Accessories';
             const listingLabel = make('label','Storefront category');
             listingLabel.append(listing);
@@ -155,7 +139,7 @@
             const label = make('label','SKU category');
             const category = make('select');
             category.name = 'sku_category';
-            options(category,categories.map(c => [c.name,c.name + ' (' + c.prefix + ')']));
+            options(category,categories.map(c => [c.name,(c.name === 'Lighting' ? 'Lights' : c.name) + ' (' + c.prefix + ')']));
             if (product) category.value = product.sku_category;
             label.append(category);
             form.append(label);
@@ -176,27 +160,44 @@
                 dialog.close();
                 await refresh();
             },'Save product');
-            show(product ? 'Edit SKU and product' : 'Add product or variant',form);
+            const editor = make('div');
+            editor.append(form);
+            if (product) {
+                const stockForm = make('form');
+                stockForm.append(make('h3','Inventory quantity'));
+                const total = field(stockForm,'Total supplied','stock','number',product.stock);
+                Object.assign(total,{min:String(product.used ?? 0),max:'1000000',step:'1',required:true});
+                formAction(stockForm,async () => {
+                    await rpc('abdel_save_inventory',{p_products:[{
+                        id:product.id, stock:Number(total.value), price:Number(product.price), available:Boolean(product.available),
+                        previousStock:Number(product.stock), previousPrice:Number(product.price), previousAvailable:Boolean(product.available)
+                    }]});
+                    dialog.close();
+                    await refresh();
+                },'Save stock quantity');
+                editor.append(stockForm);
+            }
+            show(product ? 'Edit SKU and product' : 'Add product or variant',editor);
         }
 
         async function editCategories() {
             const categories = await rpc('abdel_inventory_categories');
             const form = make('form');
             const existing = make('select');
-            options(existing,[['','Add category'],...categories.map(c => [c.name,c.name + ' (' + c.prefix + ')'])]);
+            options(existing,[['','Add category'],...categories.map(c => [c.name,(c.name === 'Lighting' ? 'Lights' : c.name) + ' (' + c.prefix + ')'])]);
             form.append(existing);
             const name = field(form,'SKU category name','name');
             const prefix = field(form,'Prefix (2–5 letters)','prefix');
             name.required = prefix.required = true;
             prefix.pattern = '[A-Za-z]{2,5}';
             existing.onchange = () => {
-                name.value = existing.value;
+                name.value = existing.value === 'Lighting' ? 'Lights' : existing.value;
                 prefix.value = categories.find(c => c.name === existing.value)?.prefix || '';
                 name.readOnly = Boolean(existing.value);
             };
             form.append(make('p','Existing product labels keep their SKU when you update a prefix.'));
             formAction(form,async values => {
-                await rpc('abdel_inventory_category_save',{p_name:values.get('name'),p_prefix:values.get('prefix')});
+                await rpc('abdel_inventory_category_save',{p_name:existing.value || values.get('name'),p_prefix:values.get('prefix')});
                 dialog.close();
                 status.textContent = 'Category prefix saved.';
             },'Save category');
@@ -343,8 +344,7 @@
                 actions.className = 'sku-row-actions';
                 actions.append(
                     actionIcon('Stock Out','M3 7h18v13H3zM3 7l2-4h14l2 4M9 13h6',product,() => {selected=product; quickOut();},level==='out'),
-                    actionIcon('Edit SKU','m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z',product,run(() => editProduct(product))),
-                    actionIcon('Print Label','M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',product,() => printLabel(product))
+                    actionIcon('Edit SKU','m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z',product,run(() => editProduct(product)))
                 );
                 row.insertCell().append(actions);
             }

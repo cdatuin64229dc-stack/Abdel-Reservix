@@ -1,3 +1,4 @@
+const productVariant = product => product?.variant_label || product?.sku_variant || '';
 const items = [
             { id: 1, name: "Bluetooth Speaker", category: "Audio", price: 850, icon: "🔊", description: "Portable audio for everyday listening.", available: true },
             { id: 2, name: "Solar Light Bulb", category: "Lighting", price: 350, icon: "💡", description: "A lighting option for home and outdoor use.", available: true },
@@ -40,7 +41,7 @@ const items = [
 <div class="image"><span class="badge">${p.available ? "● Available" : "○ Unavailable"}</span>${productVisual(p)}</div>
 <div class="card-body">
 <span class="category">${p.category === "Lighting" ? "Lights" : p.category}</span>
-<h3>${escapeHTML(p.name)}</h3>${p.variant_label ? '<p>' + escapeHTML(p.variant_label) + '</p>' : ''}<p>${escapeHTML(p.description)}</p>
+<h3>${escapeHTML(p.name)}</h3>${productVariant(p) ? '<p>Color: ' + escapeHTML(productVariant(p)) + '</p>' : ''}<p>${escapeHTML(p.description)}</p>
 <div class="price">${peso(p.price)}</div>
 <button onclick="details(${p.id})">View product ↗</button>
 </div></article>`).join("") || '<p class="empty">No matching products found.</p>';
@@ -49,12 +50,28 @@ const items = [
                 b.setAttribute("aria-pressed", b.dataset.category === selected);
             });
         }
+        function variantOptions(product) {
+            if (!product.sku_model || !product.sku_category) return '';
+            const variants = items.filter(option =>
+                option.sku_model?.toLowerCase() === product.sku_model.toLowerCase() &&
+                option.sku_category === product.sku_category
+            );
+            if (variants.length < 2 && !productVariant(product)) return '';
+            return '<div class="product-variants" role="group" aria-label="Color"><strong>Color</strong><div>' +
+                variants.map(option => {
+                    const disabled = !option.available || remaining(option.id) <= 0;
+                    return '<button type="button" class="secondary" data-variant-id="' + Number(option.id) +
+                        '" aria-pressed="' + (option.id === product.id) + '"' + (disabled ? ' disabled' : '') + '>' +
+                        escapeHTML(productVariant(option) || option.name) + (disabled ? ' (Unavailable)' : '') + '</button>';
+                }).join('') + '</div></div>';
+        }
+
         function details(id) {
             const p = items.find(x => x.id === id);
             openDialog(p.name, `
-${p.variant_label ? '<p>' + escapeHTML(p.variant_label) + '</p>' : ''}<p>${escapeHTML(p.description)}</p>
+<p>${escapeHTML(p.description)}</p>
 <h3>${peso(p.price)} · Sample price</h3>
-<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"><button ${p.available ? "" : "disabled"} onclick="reserve(${id})">${p.available ? "Reserve this item" : "Currently unavailable"}</button>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"><button ${p.available ? "" : "disabled"} data-reserve-product onclick="reserve(${id})">${p.available ? "Reserve this item" : "Currently unavailable"}</button>
 <button class="secondary" onclick="inquiry(${id})">Ask a question</button></div>
 <div class="image" style="border-radius:10px">${productVisual(p)}</div>
 <p class="info">Illustrative product photos and information. Actual specifications, prices, and availability require confirmation from the store.</p>
