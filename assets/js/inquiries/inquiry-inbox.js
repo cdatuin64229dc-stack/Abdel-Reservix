@@ -335,7 +335,12 @@
             function chooseSubject(preferred) {
                 const previous = preferred || subjectInput.value;
                 const subjects = ['General question / phone repair',...new Set(products.map(p=>p.name))];
-                subjectInput.replaceChildren(...subjects.map(value=>node('option',value)));
+                subjectInput.replaceChildren(...subjects.map(value => {
+                    const label = value === 'General question / phone repair' ? 'Other / general questions' : value;
+                    const option = node('option',label);
+                    option.value = value;
+                    return option;
+                }));
                 if (subjects.includes(previous)) subjectInput.value = previous;
             }
             function newThread(preferred = '') {

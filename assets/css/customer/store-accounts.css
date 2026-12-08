@@ -61,3 +61,7 @@
 .reservation-views { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
 .reservation-views button { width: auto; margin: 0; }
 .reservation-views button[aria-pressed="true"] { background: #194a86; color: white; }
+
+.personal-info-title { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+.personal-info-title h3 { font-size:16px; margin:0; }
+.personal-info-title button { width:auto; margin:0; padding:7px 14px; }

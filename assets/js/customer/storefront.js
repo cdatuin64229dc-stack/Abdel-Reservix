@@ -13,7 +13,8 @@ const items = [
         let selected = "All";
         const dialog = document.getElementById("dialog");
         const content = document.getElementById("dialogContent");
-        const peso = n => "₱" + n.toLocaleString("en-PH");
+        const priceFormat = new Intl.NumberFormat('en-PH', {style:'currency', currency:'PHP', minimumFractionDigits:0, maximumFractionDigits:2});
+        const peso = amount => priceFormat.format(Number(amount));
         const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
         function get(key) {
@@ -70,7 +71,7 @@ const items = [
             const p = items.find(x => x.id === id);
             openDialog(p.name, `
 <p>${escapeHTML(p.description)}</p>
-<h3>${peso(p.price)} · Sample price</h3>
+<h3>${peso(p.price)}</h3>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"><button ${p.available ? "" : "disabled"} data-reserve-product onclick="reserve(${id})">${p.available ? "Reserve this item" : "Currently unavailable"}</button>
 <button class="secondary" onclick="inquiry(${id})">Ask a question</button></div>
 <div class="image" style="border-radius:10px">${productVisual(p)}</div>

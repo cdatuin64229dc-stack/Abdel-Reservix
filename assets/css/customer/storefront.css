@@ -459,14 +459,7 @@
             margin-top: 22px
         }
 
-        .how-help {
-            padding: 0;
-            background: transparent;
-            color: var(--green);
-            font-size: 13px;
-            text-decoration: underline;
-            text-underline-offset: 4px
-        }
+        .how-help { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border: 1px solid #c6cfd9; border-radius: 4px; background: white; color: #173f75; text-decoration: none; }
 
         .how-note {
             font-size: 11px;

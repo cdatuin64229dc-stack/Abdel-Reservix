@@ -1,0 +1,116 @@
+:root { color-scheme: dark; --theme-page:#0e294c; --theme-panel:#173b68; --theme-raised:#204a7c; --theme-text:#f7faff; --theme-muted:#d3e2f6; --theme-line:#52739a; }
+html, body { background:var(--theme-page); color:var(--theme-text); }
+body :is(header, .topbar, .customer-sidebar, .dashboard-sidebar, .admin-sidebar, .hero, .about, .how, .notice, .card, .card-body, .gate, .panel, .admin-panel, .admin-stat, dialog, .personal-info, .account-record, .record, .auth-status, .sku-inventory, .sku-results, .sku-table, .inbox, .inbox-list, .inbox-header, .pickup-calendar, .walkthrough-bar, .how-step, .reservation-review, .stats article) { background:var(--theme-panel); color:var(--theme-text); border-color:var(--theme-line); }
+body :is(.store-nav-links a, nav a, nav .logo, .brand, .admin-brand, .card h3, .account-record-heading strong, .inbox-row, .product-variants > span) { color:var(--theme-text); }
+body :is(p, dt, small, .category, .eyebrow, .sku-count, .inbox-row-meta, .inbox-subject, .inbox-typing) { color:var(--theme-muted); }
+body :is(input, select, textarea) { background:var(--theme-page); color:var(--theme-text); border-color:var(--theme-line); }
+body :is(input, textarea)::placeholder { color:var(--theme-muted); opacity:1; }
+body :is(button, .button, .secondary, .sku-inventory .sku-icon, .product-variants button) { background:#fff; color:#173b68; border-color:#d3e2f6; }
+body :is(button, .button):disabled { background:#d8e2ee; color:#475b76; }
+body :is(th, .sku-table thead th, .inbox-bubble.is-received) { background:var(--theme-raised); color:var(--theme-text); }
+body td { border-color:var(--theme-line); }
+body .sku-table tbody tr:hover > * { background:var(--theme-raised); }
+body .inbox-bubble.is-sent { background:#fff; color:#173b68; }
+body .inbox-online::after { border-color:var(--theme-panel); }
+body .report-gridlines span { border-color:#d8e3f2; }
+body .report-chart { background:#fff; color:var(--theme-panel); border-color:#d8e3f2; }
+body .report-chart :is(h3, h4, p, .report-column-label, .report-axis span, .report-column-bar span) { color:var(--theme-panel); }
+body .report-column-bar { background:var(--theme-raised); }
+body dialog[open] button.dialog-corner-close { background:transparent; color:#fff; border:0; }
+body .sku-table th[data-sort] button { background:transparent; color:inherit; }
+body :focus-visible { outline:2px solid #9ad0ff; outline-offset:3px; }
+
+/* Keep the storefront background inside the main content column. */
+html:has(.customer-layout), body:has(.customer-layout) { background:var(--theme-page); }
+.customer-layout { max-width:none; padding-inline-end:clamp(16px, 2.5vw, 48px); }
+.customer-content { background:var(--theme-panel); }
+.customer-content :is(.hero,.notice) { background:transparent; }
+.customer-content .hero h1 span { color:#a9cfff; }
+@media (max-width:700px) { .customer-layout { padding-inline-end:0; } }
+
+/* White type on blue surfaces. */
+:root { --theme-text:#fff; --theme-muted:#fff; }
+body :is(.customer-menu-heading,.admin-eyebrow,.admin-stat-label,.admin-sender,.sku-subject,.sku-table th,.customer-content .hero h1 span,.inbox-receipt,.inbox-feedback,.inbox-chat-name small) { color:#fff; }
+body :is(button,.button) small, body .inbox-bubble.is-sent small { color:inherit; }
+body .inbox-time { color: #fff; }
+body .account-record .account-reference, body .account-record .account-reference span { color: #fff; }
+body dialog > :is(.dialog-head, .management-dialog-header, .sku-dialog-header) { background: var(--theme-panel); color: #fff; }
+
+body .account-record[data-unread="true"] { background: var(--theme-raised); color: #fff; }
+body .account-record[data-unread] .account-record-heading .status { background: #dceaff; color: #173b68; }
+#products .card .product-color { color: #fff; }
+
+body :is(.admin-stat strong, .admin-stat small, .admin-empty strong, .admin-table td small, .admin-stock-row small, .stats article small, .stats article:first-child small, #dashboardUpdated, #dashboardIdentity, #adminBreadcrumb, #adminUpdated) {
+    color: var(--theme-text);
+}
+body .admin-feedback { color: #173b68; }
+body .admin-feedback.is-error { color: #9f362d; }
+body .admin-main .admin-heading :is(h1, p) { color: var(--theme-text); }
+
+body :is(.admin-workspace, .admin-page .admin-topbar, #dashboardShell, .topbar) {
+    background: var(--theme-raised);
+    color: var(--theme-text);
+}
+body :is(.admin-topbar-actions a, .topbar > a) { color: var(--theme-text); }
+body .admin-sidebar { background: var(--theme-page); }
+
+body.admin-page:has(> .admin-gate:not([hidden])) {
+    display: flow-root;
+    min-height: 100vh;
+    background: var(--theme-raised);
+}
+
+body :is(.admin-gate, .gate) {
+    background: var(--theme-panel);
+    color: var(--theme-text);
+    border-color: var(--theme-line);
+}
+
+body :is(.admin-gate, .gate) :is(.admin-brand, .admin-eyebrow, h1, label, a) {
+    color: var(--theme-text);
+}
+
+body :is(.admin-gate, .gate) a:hover {
+    text-decoration: underline;
+}
+
+
+body :is(
+    button.active,
+    button[aria-pressed="true"],
+    .button[aria-pressed="true"],
+    [role="tab"][aria-selected="true"],
+    .customer-nav .active,
+    .dashboard-nav .active,
+    .admin-navigation [aria-current="page"],
+    .how-step[aria-current="step"],
+    .inbox-row[aria-current="true"]
+):not(:disabled) {
+    background: #245b96;
+    color: #fff;
+    border-color: #e5efff;
+    box-shadow: inset 0 0 0 1px #e5efff;
+}
+
+body :is(
+    .admin-navigation [aria-current="page"] .nav-count,
+    .how-step :is(.how-step-description, .how-step-time),
+    .inbox-row[aria-current="true"] :is(.inbox-row-meta, .inbox-subject)
+) {
+    color: #fff;
+}
+
+body .admin-navigation [aria-current="page"] .nav-count {
+    background: var(--theme-panel);
+}
+
+
+#adminUpdated,
+#dashboardUpdated {
+    display: none;
+}
+
+body .account-record-heading .status[data-reservation-status="Collected"] {
+    background: #eaf2ff;
+    color: #173b68;
+}

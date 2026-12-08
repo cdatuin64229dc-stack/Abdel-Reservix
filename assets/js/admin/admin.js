@@ -82,7 +82,7 @@ async function loadAdminDashboard() {
 
 function adminReservationTable(rows, compact = false) {
     if (!rows.length) return adminEmpty('No reservations here', 'New customer requests will appear here when they arrive.');
-    return `<div class="admin-table-scroll"><table class="admin-table"><thead><tr><th>Reservation</th><th>Customer</th><th>Pickup</th>${compact ? '' : '<th>Total</th><th>Status</th>'}<th>Actions</th></tr></thead><tbody>${rows.map(row => `<tr><td><strong>${escapeHTML(adminProductName(row.item))}</strong><small>${escapeHTML(row.quantity)} unit${row.quantity === 1 ? '' : 's'}</small><small class="admin-reference">${escapeHTML(row.id)}</small><small>Submitted: ${escapeHTML(reservationSubmittedAt(row.created_at))}</small></td><td class="admin-customer"><strong>${escapeHTML(row.customer)}</strong><small>${escapeHTML(row.email)}</small><small>Phone: ${escapeHTML(row.phone || 'Unavailable')}</small></td><td>${escapeHTML(adminDate(row.pickup))}${row.cancellation_reason ? "<small>Cancellation reason: " + escapeHTML(row.cancellation_reason) + "</small>" : ""}${["Pending", "Approved"].includes(row.status) && row.pickup ? "<small>Auto-cancels the next day if uncollected</small>" : ""}</td>${compact ? '' : `<td>${peso(row.unitPrice * row.quantity)}</td><td>${adminStatus(row.status)}</td>`}<td><div class="table-actions">${row.status === 'Pending' ? `<button data-reservation-id="${escapeHTML(row.id)}" data-next-status="Approved">Approve</button><button class="secondary" data-reservation-id="${escapeHTML(row.id)}" data-next-status="Rejected">Reject</button>` : ''}${row.status === 'Approved' ? `<button data-reservation-id="${escapeHTML(row.id)}" data-next-status="Collected">Mark as picked up</button>` : ''}${!compact && ['Pending', 'Approved'].includes(row.status) ? `<button class="secondary" data-reservation-id="${escapeHTML(row.id)}" data-next-status="Cancelled">Cancel</button>` : ''}${!['Pending', 'Approved'].includes(row.status) ? '<small>Complete</small>' : ''}</div></td></tr>`).join('')}</tbody></table></div>`;
+    return `<div class="admin-table-scroll"><table class="admin-table"><thead><tr><th>Reservation</th><th>Customer</th><th>Pickup</th>${compact ? '' : '<th>Total</th><th>Status</th>'}<th>Actions</th></tr></thead><tbody>${rows.map(row => `<tr><td><strong>${escapeHTML(adminProductName(row.item))}</strong><small>${escapeHTML(row.quantity)} unit${row.quantity === 1 ? '' : 's'}</small><small class="admin-reference" title="${escapeHTML(row.id)}">Ref ${escapeHTML(items.find(product => Number(product.id) === Number(row.item))?.sku || adminProductName(row.item))} | ${escapeHTML(String(row.id).slice(-8))}</small><small>Submitted: ${escapeHTML(reservationSubmittedAt(row.created_at))}</small></td><td class="admin-customer"><strong>${escapeHTML(row.customer)}</strong><small>${escapeHTML(row.email)}</small><small>Phone: ${escapeHTML(row.phone || 'Unavailable')}</small></td><td>${escapeHTML(adminDate(row.pickup))}${row.cancellation_reason ? "<small>Cancellation reason: " + escapeHTML(row.cancellation_reason) + "</small>" : ""}${["Pending", "Approved"].includes(row.status) && row.pickup ? "<small>Auto-cancels the next day if uncollected</small>" : ""}</td>${compact ? '' : `<td>${peso(row.unitPrice * row.quantity)}</td><td>${adminStatus(row.status)}</td>`}<td><div class="table-actions">${row.status === 'Pending' ? `<button data-reservation-id="${escapeHTML(row.id)}" data-next-status="Approved">Approve</button><button class="secondary" data-reservation-id="${escapeHTML(row.id)}" data-next-status="Rejected">Reject</button>` : ''}${row.status === 'Approved' ? `<button data-reservation-id="${escapeHTML(row.id)}" data-next-status="Collected">Mark as picked up</button>` : ''}${!compact && ['Pending', 'Approved'].includes(row.status) ? `<button class="secondary" data-reservation-id="${escapeHTML(row.id)}" data-next-status="Cancelled">Cancel</button>` : ''}${!['Pending', 'Approved'].includes(row.status) ? '<small>Complete</small>' : ''}</div></td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function adminProductThumbnail(product, size) {
@@ -101,17 +101,10 @@ function adminOverview() {
 }
 
 function adminToolbar(placeholder, options) {
-    const views = adminState.tab === 'reservations'
-        ? '<div class="reservation-views" role="group" aria-label="Reservation views">' +
-          ['All','Approved','Cancelled'].map(status => '<button type="button" class="secondary" data-admin-reservation-view="' +
-              status + '" aria-pressed="' + (status === adminState.filter) + '">' + status + '</button>').join('') + '</div>'
-        : '';
-    return views + `<div class="admin-toolbar"><input id="adminSearch" type="search" aria-label="Search ${adminState.tab}" placeholder="${placeholder}" value="${escapeHTML(adminState.search)}"><select id="adminFilter" aria-label="Filter ${adminState.tab}">${options.map(option => `<option ${option === adminState.filter ? 'selected' : ''}>${option}</option>`).join('')}</select></div><div id="adminResults"></div>`;
+    return `<div class="admin-toolbar"><input id="adminSearch" type="search" aria-label="Search ${adminState.tab}" placeholder="${placeholder}" value="${escapeHTML(adminState.search)}"><select id="adminFilter" aria-label="Filter ${adminState.tab}">${options.map(option => `<option ${option === adminState.filter ? 'selected' : ''}>${option}</option>`).join('')}</select></div><div id="adminResults"></div>`;
 }
 
 function renderAdminResults() {
-    document.querySelectorAll('[data-admin-reservation-view]').forEach(button =>
-        button.setAttribute('aria-pressed', String(button.dataset.adminReservationView === adminState.filter)));
     const result = adminElement('adminResults');
     if (!result) return;
     const term = adminState.search.toLowerCase().trim();
@@ -224,11 +217,6 @@ document.querySelector('.admin-navigation').addEventListener('click', event => {
 adminElement('adminContent').addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
-    if (button.dataset.adminReservationView) {
-        const filter = adminElement('adminFilter');
-        filter.value = button.dataset.adminReservationView;
-        filter.dispatchEvent(new Event('change', {bubbles:true}));
-    }
     if (button.dataset.openTab) openAdminTab(button.dataset.openTab);
     if (button.dataset.reservationId) adminChangeReservation(button);
     if (button.dataset.replyId) adminReply(button.dataset.replyId);
