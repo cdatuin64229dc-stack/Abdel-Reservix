@@ -11,7 +11,7 @@ window.renderAdminReports = function (host, reservations, products) {
     const graphs = host.querySelector('#reportGraphs');
     let movements = null;
     storeRpc('abdel_admin_data').then(data => {
-        movements = data.movements;
+        movements = window.netReportMovements(data.movements);
         update();
     }).catch(() => {});
     const from = host.querySelector('#reportFrom');

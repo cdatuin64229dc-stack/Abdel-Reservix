@@ -94,7 +94,7 @@ body :is(
 
 body :is(
     .admin-navigation [aria-current="page"] .nav-count,
-    .how-step :is(.how-step-description, .how-step-time),
+    .how-step[aria-current="step"] :is(.how-step-description, .how-step-time),
     .inbox-row[aria-current="true"] :is(.inbox-row-meta, .inbox-subject)
 ) {
     color: #fff;
@@ -113,4 +113,8 @@ body .admin-navigation [aria-current="page"] .nav-count {
 body .account-record-heading .status[data-reservation-status="Collected"] {
     background: #eaf2ff;
     color: #173b68;
+}
+
+body .auth-error {
+    color: #a12619;
 }

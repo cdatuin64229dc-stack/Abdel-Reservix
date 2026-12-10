@@ -52,7 +52,7 @@
         return path;
     };
 
-    window.mountInventorySku = (host, {products, rpc, refresh, photo, uploadPhoto}) => {
+    window.mountInventorySku = (host, {products, reservations = [], rpc, refresh, photo, uploadPhoto}) => {
         if (!host || !products.some(product => product.sku)) return;
         host.querySelector('.sku-inventory')?.remove();
         const panel = make('section');
@@ -110,7 +110,6 @@
             headers.append(header);
         }
         const active = products.filter(p => !p.archived && p.sku);
-        let selected = active[0];
         let lastAttempt = null;
 
         function show(title, content) {
@@ -139,21 +138,6 @@
                 finally { submit.disabled = false; }
             };
             return submit;
-        }
-
-        function history() {
-            const body = make('div');
-            show('Stock out history',body);
-            rpc('abdel_admin_data').then(data => {
-                for (const m of data.movements.filter(row => row.transaction_reference)) {
-                    const entry = make('article');
-                    entry.append(make('strong',m.product_name + ' · ' + m.sku),
-                        make('p',[m.variant,m.reason,Math.abs(m.quantity) + ' units',m.previous_stock + ' → ' + m.updated_stock + ' on hand',m.actorName,new Date(m.created_at).toLocaleString('en-PH',{timeZone:'Asia/Manila'})].filter(Boolean).join(' · ')),
-                        make('code',m.transaction_reference));
-                    body.append(entry);
-                }
-                if (!body.childElementCount) body.append(make('p','No quick stock outs recorded.'));
-            }).catch(error => body.append(make('p',error.message)));
         }
 
         async function editProduct(product) {
@@ -257,91 +241,296 @@
             show('SKU category prefixes',form);
         }
 
-        function quickOut() {
+        function quickOut(initialProduct = null, initialMessage = '') {
+            const content = make('div');
+            content.className = 'cashier-workspace';
             const form = make('form');
-            const picker = field(form,'Find SKU or product name','search','search');
-            const select = make('select');
-            const quantity = field(form,'Quantity purchased or removed','quantity','number','1');
-            Object.assign(quantity,{min:'1',step:'1'});
+            const picker = field(form,'Search or encode SKU','search','search');
+            picker.autocomplete = 'off';
+            const results = make('div');
+            results.className = 'cashier-options';
             const info = make('div');
-            const preview = make('ul');
-            const cart = new Map();
+            info.className = 'cashier-product';
             const reason = make('select');
             reason.setAttribute('aria-label','Stock out reason');
-            options(reason,reasons.map(v => [v,v]));
-            function describe() {
-                const p = active.find(p => String(p.id) === select.value);
+            options(reason,reasons.map(value => [value,value]));
+            const controls = make('div');
+            controls.className = 'cashier-quantity';
+            const quantity = field(controls,'Quantity to deduct','quantity','number','1');
+            Object.assign(quantity,{min:'1',step:'1',required:true});
+            const feedback = make('p',initialMessage);
+            feedback.setAttribute('role','status');
+            let product = null;
+            let matches = [];
+            let highlighted = -1;
+            let busy = false;
+
+            function updateQuantity() {
+                const count = quantity.valueAsNumber;
+                submit.disabled = busy || !product || !Number.isInteger(count)
+                    || count < 1 || count > Number(product.remaining);
+            }
+
+            function selectProduct(item) {
+                if (busy) return;
+                product = item;
+                picker.value = item.sku;
+                results.hidden = true;
+                quantity.value = '1';
+                quantity.max = item.remaining;
                 info.replaceChildren();
-                if (!p) return;
-                const visual = photo?.(p);
-                if (visual) {
-                    const img = make('img');
-                    img.src = visual;
-                    img.alt = p.name;
-                    info.append(img);
+                const image = photo?.(item);
+                if (image) {
+                    const thumbnail = make('img');
+                    thumbnail.src = image;
+                    thumbnail.alt = item.name;
+                    info.append(thumbnail);
                 }
-                info.append(make('p',[p.name,p.variant_label,money.format(p.price),p.remaining + ' available'].filter(Boolean).join(' · ')));
+                info.append(make('h3',item.name),make('p',
+                    [item.sku,item.variant_label,money.format(item.price)].filter(Boolean).join(' · ')));
+                const collected = reservations.filter(row => Number(row.item) === Number(item.id) && row.status === 'Collected')
+                    .reduce((total,row) => total + Number(row.quantity),0);
+                const physical = Number(item.stock) - collected;
+                const reserved = Math.max(0,physical - Number(item.remaining));
+                info.append(make('p','Physical stock: ' + physical
+                    + ' · Reserved: ' + reserved + ' · Available: ' + item.remaining));
+                feedback.textContent = Number(item.remaining) > 0 ? '' : 'This product is out of stock.';
+                picker.focus();
+                updateQuantity();
             }
-            function match() {
-                const term = picker.value.trim().toLowerCase();
-                const matches = active.filter(p => (p.sku + ' ' + p.name).toLowerCase().includes(term));
-                options(select,matches.map(p => [p.id,p.sku + ' · ' + p.name]));
-                if (!term && selected) select.value = selected.id;
-                describe();
+
+            function showMatches(term) {
+                matches = active.filter(item => [item.sku,item.name,categoryOf(item),item.variant_label,item.sku_variant]
+                    .some(value => String(value || '').toLowerCase().includes(term)));
+                highlighted = -1;
+                results.hidden = false;
+                results.replaceChildren(...matches.map(item => button(
+                    [item.sku,item.name,item.variant_label,money.format(item.price),
+                        Number(item.remaining) > 0 ? item.remaining + ' available' : 'Out of stock']
+                        .filter(Boolean).join(' · '),() => selectProduct(item))));
+                if (!matches.length) results.append(make('p','No matching products.'));
             }
-            function drawCart() {
-                preview.replaceChildren(...[...cart.values()].map(({product,quantity}) => {
-                    const line = make('li',product.sku + ' · ' + quantity + ' units · ' + (product.remaining - quantity) + ' available after');
-                    line.append(button('Remove',() => { cart.delete(product.id); drawCart(); }));
-                    return line;
-                }));
-            }
-            picker.oninput = match;
-            select.onchange = describe;
-            select.setAttribute('aria-label','Matching product');
-            quantity.after(select);
-            const add = button('Add product',() => {
-                const p = active.find(p => String(p.id) === select.value);
-                const count = Number(quantity.value);
-                const total = count + (cart.get(p?.id)?.quantity || 0);
-                if (!p || !Number.isInteger(count) || count < 1 || total > Number(p.remaining)) {
-                    info.append(make('p','Enter a quantity within available stock.'));
-                    return;
+
+            picker.onfocus = () => { if (!product && !busy) showMatches(picker.value.trim().toLowerCase()); };
+            picker.onclick = () => { if (!busy) showMatches(picker.value === product?.sku ? '' : picker.value.trim().toLowerCase()); };
+            picker.oninput = () => {
+                product = null;
+                info.replaceChildren();
+                showMatches(picker.value.trim().toLowerCase());
+                updateQuantity();
+            };
+            picker.onkeydown = event => {
+                if (busy) return;
+                if (event.key === 'Escape' && !results.hidden) {
+                    event.preventDefault();
+                    results.hidden = true;
                 }
-                cart.set(p.id,{product:p,quantity:total});
-                drawCart();
-                describe();
-            });
-            form.append(info,add,preview,reason);
-            formAction(form,async () => {
-                if (!cart.size) throw new Error('Add at least one product.');
-                const items = [...cart.values()].map(({product,quantity}) => ({id:product.id,quantity})).sort((a,b) => a.id-b.id);
+                if (['ArrowDown','ArrowUp'].includes(event.key)) {
+                    event.preventDefault();
+                    if (results.hidden) showMatches(product ? '' : picker.value.trim().toLowerCase());
+                    if (!matches.length) return;
+                    highlighted = highlighted < 0 ? (event.key === 'ArrowDown' ? 0 : matches.length - 1)
+                        : (highlighted + (event.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
+                    for (const [index, option] of [...results.children].entries()) {
+                        option.classList.toggle('active',index === highlighted);
+                    }
+                    results.children[highlighted].scrollIntoView({block:'nearest'});
+                }
+                if (event.key === 'Enter' && (!results.hidden || !product)) {
+                    event.preventDefault();
+                    const match = (!results.hidden && matches[highlighted])
+                        || active.find(item => item.sku.toLowerCase() === picker.value.trim().toLowerCase());
+                    if (match) selectProduct(match);
+                    else feedback.textContent = 'Select a matching product or enter its exact SKU.';
+                }
+            };
+            quantity.oninput = updateQuantity;
+            const minus = button('−',() => { if (!busy && quantity.valueAsNumber > 1) quantity.stepDown(); updateQuantity(); });
+            const plus = button('+',() => { if (!busy && product && quantity.valueAsNumber < Number(product.remaining)) quantity.stepUp(); updateQuantity(); });
+            minus.setAttribute('aria-label','Decrease quantity');
+            plus.setAttribute('aria-label','Increase quantity');
+            controls.prepend(minus);
+            controls.append(plus);
+
+            const submit = make('button','Deduct Stock · Enter');
+            submit.type = 'submit';
+            form.onsubmit = async event => {
+                event.preventDefault();
+                if (busy || submit.disabled) return;
+                const items = [{id:product.id,quantity:quantity.valueAsNumber}];
                 const key = JSON.stringify([items,reason.value]);
                 if (lastAttempt?.key !== key) lastAttempt = {key,reference:reference()};
-                const id = await rpc('abdel_quick_stock_out',{p_reference:lastAttempt.reference,p_items:items,p_reason:reason.value});
-                cart.clear();
-                lastAttempt = null;
-                const message = 'Stock out recorded. Reference ' + id;
-                dialog.close();
-                try { await refresh(); } finally {
-                    const currentStatus = host.querySelector('.sku-inventory [role=status]');
-                    if (currentStatus) currentStatus.textContent = message;
-                    else {
-                        const output = make('p',message);
-                        output.setAttribute('role','status');
-                        host.prepend(output);
-                    }
+                busy = picker.disabled = quantity.disabled = reason.disabled = true;
+                updateQuantity();
+                try {
+                    const id = await rpc('abdel_quick_stock_out',{
+                        p_reference:lastAttempt.reference,p_items:items,p_reason:reason.value
+                    });
+                    lastAttempt = null;
+                    await refreshCashier('Stock out recorded. Transaction ' + id);
+                } catch (error) {
+                    feedback.textContent = error.message;
+                } finally {
+                    busy = picker.disabled = quantity.disabled = reason.disabled = false;
+                    updateQuantity();
                 }
-            },'Confirm stock out');
-            show('Quick Stock Out',form);
-            match();
+            };
+            const actions = make('div');
+            actions.className = 'cashier-controls';
+            const reasonLabel = make('label','Stock out reason');
+            reasonLabel.append(reason);
+            actions.append(controls,reasonLabel,submit);
+            form.append(results,info,actions,feedback);
+            content.append(form,make('h3','Recent Stock Out Activity'),activity());
+            show('Abdel Reservix | Quick Stock Out',content);
+            if (initialProduct) selectProduct(initialProduct);
+            else showMatches('');
+            updateQuantity();
+            picker.focus();
+        }
+
+        async function refreshCashier(message) {
+            try {
+                await refresh();
+                const reopen = host.querySelector('[data-quick-stock-out]');
+                if (reopen && !panel.isConnected) {
+                    reopen.dataset.message = message;
+                    reopen.click();
+                    return;
+                }
+            } catch (error) {
+                message += ' Refresh inventory to see the updated quantities.';
+            } finally {
+                if (!panel.isConnected && dialog.open) dialog.close();
+            }
+            quickOut(null,message);
+        }
+
+        function activity() {
+            const section = make('section');
+            const filters = make('div');
+            filters.className = 'sku-filters';
+            const search = field(filters,'Search transactions','activity-search','search');
+            const from = field(filters,'From','activity-from','date');
+            const to = field(filters,'To','activity-to','date');
+            const layout = make('div');
+            layout.className = 'cashier-activity';
+            const message = make('p','Loading activity…');
+            message.setAttribute('role','status');
+            section.append(filters,message,layout);
+            const day = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Manila'});
+            const dateTime = new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',dateStyle:'medium',timeStyle:'short'});
+            let page = 0;
+            const pageSize = 10;
+            rpc('abdel_admin_data').then(data => {
+                const adjustments = new Map();
+                for (const row of data.movements) {
+                    if (row.adjustment_of == null) continue;
+                    const chain = adjustments.get(row.adjustment_of) || [];
+                    chain.push(row);
+                    adjustments.set(row.adjustment_of,chain);
+                }
+                const transactions = data.movements.filter(row => row.transaction_reference && row.adjustment_of == null);
+                function render() {
+                    const term = search.value.trim().toLowerCase();
+                    const rows = transactions.filter(row => {
+                        const date = day.format(new Date(row.created_at));
+                        return (!from.value || date >= from.value) && (!to.value || date <= to.value)
+                            && [row.transaction_reference,row.sku,row.product_name,row.variant,row.actorName]
+                                .some(value => String(value || '').toLowerCase().includes(term));
+                    });
+                    layout.replaceChildren();
+                    for (const row of rows.slice(page * pageSize,(page + 1) * pageSize)) {
+                        const chain = adjustments.get(row.id) || [];
+                        const count = chain[0]?.effective_quantity ?? Math.abs(row.quantity);
+                        const state = count === 0 ? 'Reversed' : chain.length ? 'Corrected' : 'Completed';
+                        const card = make('article');
+                        card.className = 'cashier-transaction';
+                        const main = make('div');
+                        main.append(make('strong',[row.product_name,row.variant].filter(Boolean).join(' · ')),
+                            make('p',[row.sku,dateTime.format(new Date(row.created_at))].filter(Boolean).join(' · ')),
+                            make('p','Remaining stock: ' + (chain[0]?.updated_stock ?? row.updated_stock)));
+                        const result = make('div');
+                        result.className = 'cashier-result';
+                        result.append(make('strong',count ? '−' + count : '0'),make('span',state));
+                        const actions = make('div');
+                        actions.className = 'cashier-transaction-actions';
+                        const referenceDetails = make('details');
+                        referenceDetails.append(make('summary','Transaction details'),
+                            make('p','Reference: ' + row.transaction_reference),
+                            make('p','Staff: ' + row.actorName),make('p','Previous stock: ' + row.previous_stock));
+                        card.append(main,result,actions,referenceDetails);
+                        layout.append(card);
+                        if (count > 0) actions.append(button('Correct Quantity',() => adjust(row,count,false)),
+                            button('Undo',() => adjust(row,count,true)));
+                        if (chain.length) {
+                            const details = make('details');
+                            details.append(make('summary','Adjustment history'));
+                            for (const change of chain) details.append(make('p',
+                                change.previous_effective_quantity + ' → ' + change.effective_quantity + ' · '
+                                + change.actorName + ' · ' + dateTime.format(new Date(change.created_at)) + ' · ' + change.reason));
+                            actions.append(details);
+                        }
+                    }
+
+                    const pages = Math.max(1,Math.ceil(rows.length / pageSize));
+                    message.textContent = rows.length ? 'Page ' + (page + 1) + ' of ' + pages : 'No matching stock outs.';
+                    const previous = button('Previous',() => {page--;render();});
+                    const next = button('Next',() => {page++;render();});
+                    previous.disabled = page === 0;
+                    next.disabled = page + 1 >= pages;
+                    layout.append(previous,next);
+                }
+                for (const input of [search,from,to]) input.oninput = () => {page = 0;render();};
+                render();
+            }).catch(error => { message.textContent = error.message; });
+            return section;
+        }
+
+        function adjust(row,effective,undo) {
+            const form = make('form');
+            const item = products.find(item => item.id === row.product_id);
+            const available = Number(item?.remaining ?? 0);
+            const summary = make('p');
+            const corrected = undo ? null : field(form,'Corrected quantity','corrected','number',String(effective));
+            if (corrected) Object.assign(corrected,{min:'1',max:'1000000',step:'1',required:true});
+            form.prepend(summary);
+            const reason = field(form,'Reason','reason');
+            Object.assign(reason,{required:true,maxLength:250});
+            form.append(button('Back to Quick Stock Out',() => quickOut()));
+            let attempt;
+            const update = () => {
+                const target = undo ? 0 : corrected.valueAsNumber;
+                const delta = effective - target;
+                summary.textContent = 'Original quantity: ' + Math.abs(row.quantity) + ' · Current quantity: ' + effective
+                    + ' · Corrected quantity: ' + (Number.isInteger(target) ? target : '—')
+                    + ' · ' + (delta >= 0 ? 'Restore: ' : 'Deduct additionally: ') + (Math.abs(delta) || 0)
+                    + ' · Available now: ' + available + ' · Estimated available after: '
+                    + (Number.isInteger(target) ? available + delta : '—');
+            };
+            if (corrected) corrected.oninput = update;
+            formAction(form,async () => {
+                const target = undo ? 0 : corrected.valueAsNumber;
+                const key = JSON.stringify([target,reason.value.trim()]);
+                if (attempt?.key !== key) attempt = {key,reference:reference()};
+                await rpc('abdel_correct_stock_out',{p_movement:row.id,p_expected:effective,p_quantity:target,
+                    p_reason:reason.value,p_reference:attempt.reference});
+                await refreshCashier(undo ? 'Stock out reversed.' : 'Stock out quantity corrected.');
+            },undo ? 'Confirm reversal' : 'Confirm correction');
+            update();
+            show(undo ? 'Undo stock out' : 'Correct stock out quantity',form);
         }
 
         const toolbar = make('div');
         toolbar.className = 'sku-actions';
         const run = operation => () => Promise.resolve(operation()).catch(error => { status.textContent = error.message; });
-        toolbar.append(button('Quick Stock Out',quickOut),button('Add product or variant',run(() => editProduct())),
-            button('Manage prefixes',run(editCategories)),button('Stock out history',history));
+        const openCashier = button('Quick Stock Out',() => {
+            quickOut(null,openCashier.dataset.message || '');
+            delete openCashier.dataset.message;
+        });
+        openCashier.dataset.quickStockOut = '';
+        toolbar.append(openCashier,button('Add product or variant',run(() => editProduct())),
+            button('Manage prefixes',run(editCategories)));
         function stockStatus(product) {
             if (Number(product.remaining) <= 0) return ['out','Out of Stock'];
             if (Number(product.remaining) <= Number(product.low_stock_threshold ?? 5)) return ['low','Low Stock'];
@@ -396,7 +585,7 @@
                 const actions = make('div');
                 actions.className = 'sku-row-actions';
                 actions.append(
-                    actionIcon('Stock Out','M3 7h18v13H3zM3 7l2-4h14l2 4M9 13h6',product,() => {selected=product; quickOut();},level==='out'),
+                    actionIcon('Stock Out','M3 7h18v13H3zM3 7l2-4h14l2 4M9 13h6',product,() => quickOut(product),level==='out'),
                     actionIcon('Edit SKU','m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z',product,run(() => editProduct(product)))
                 );
                 row.insertCell().append(actions);

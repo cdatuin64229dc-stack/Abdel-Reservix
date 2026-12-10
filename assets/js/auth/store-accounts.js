@@ -15,7 +15,18 @@ function reservationSubmittedAt(value) {
     const notice=document.getElementById('storeAccountNotice');
     const safe=escapeHTML;
     const fail=error=>{throw new Error(error?.code==='email_not_confirmed'?'Verify your email with the code from signup before signing in.':error?.message||'The request could not be completed.');};
-    async function auth(method,...args){const result=await client.auth[method](...args);if(result.error)fail(result.error);return result.data;}
+    async function auth(method, ...args) {
+        const result = await client.auth[method](...args);
+        const duplicateError = ['user_already_exists', 'email_exists'].includes(result.error?.code);
+        const identities = result.data?.user?.identities;
+        const maskedDuplicate = !result.error && !result.data?.session
+            && Array.isArray(identities) && identities.length === 0;
+        if (method === 'signUp' && (duplicateError || maskedDuplicate)) {
+            throw new Error('This email address is already in use. Sign in or select Forgot password?');
+        }
+        if (result.error) fail(result.error);
+        return result.data;
+    }
     async function rpc(name,args={}){const result=await client.rpc(name,args);if(result.error)fail(result.error);return result.data;}
     const redirect=()=>new URL('Abdel.html',location.href).href;
     function show(title,html){openDialog(title,html);content.querySelectorAll('input[type=password]').forEach(input=>{
@@ -75,7 +86,7 @@ function reservationSubmittedAt(value) {
         });
         bind(async data=>{
             email=data.email.trim();
-            if(signup){if(data.name.trim().length<2)throw Error('Enter your full name.');if(!/^[0-9]{11}$/.test(data.phone))throw Error('Enter exactly 11 digits for your mobile number.');if(data.password!==data.confirm)throw Error('The passwords do not match.');if([...data.password].length<8)throw Error('Use at least 8 characters.');await rpc('abdel_bootstrap');const registration=await auth('signUp',{email,password:data.password,options:{emailRedirectTo:redirect(),data:{name:data.name.trim(),phone:data.phone.trim()}}});if(registration.session){await signedIn();return;}verify('signup',email,'',true);}
+            if(signup){if(data.name.trim().length<2)throw Error('Enter your full name.');if(!/^[0-9]{11}$/.test(data.phone))throw Error('Enter exactly 11 digits for your mobile number.');if(data.password!==data.confirm)throw Error('The passwords do not match.');if([...data.password].length<8)throw Error('Use at least 8 characters.');await rpc('abdel_bootstrap');const registration=await auth('signUp',{email,password:data.password,options:{emailRedirectTo:redirect(),data:{name:data.name.trim(),phone:data.phone.trim()}}});if(registration.session){await signedIn();return;}verify('signup',email,'Check your inbox or Spam for a verification code. If you already have an account, go back to sign in or reset your password.',true);}
             else{await auth('signInWithPassword',{email,password:data.password});await signedIn();}
         });
     };
@@ -98,6 +109,15 @@ function reservationSubmittedAt(value) {
             '<p>Resets ' + safe(reset) + ' (Asia/Manila)</p>' +
             (allowance.remaining === 0 ? '<p role="status">' + dailyLimitMessage + '</p>' : '') + '</section>';
     }
+    function reservationPenaltyCard(penalty) {
+        if (!penalty || penalty.status === 'Active') return '';
+        const ends = penalty.expires_at ? new Intl.DateTimeFormat('en-PH',{
+            timeZone:'Asia/Manila',dateStyle:'medium',timeStyle:'short'
+        }).format(new Date(penalty.expires_at)) : '';
+        return '<section class="record account-record" role="status"><strong>Reservation status: '
+            + safe(penalty.status) + '</strong><p>' + safe(penalty.reason || '')
+            + '</p>' + (ends ? '<p>Restriction ends ' + safe(ends) + ' (Philippine time)</p>' : '') + '</section>';
+    }
     window.reserve = async id => {
         if (!guard(() => reserve(id))) return;
         const product = items.find(item => item.id === id);
@@ -108,20 +128,27 @@ function reservationSubmittedAt(value) {
         }
 
         const accountId = user.id;
-        let allowance;
-        try { allowance = await rpc('abdel_reservation_allowance'); }
+        let allowance, penalty, pickupWindow;
+        try { [allowance, penalty, pickupWindow] = await Promise.all([rpc('abdel_reservation_allowance'),rpc('abdel_my_reservation_penalty'),rpc('abdel_pickup_window')]); }
         catch (error) { if (user?.id === accountId) show('Reserve ' + product.name, '<p role="alert">' + safe(error.message) + '</p>'); return; }
         if (user?.id !== accountId) return;
 
-        const today = new Intl.DateTimeFormat('en-CA', {
-            timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
-        }).format(new Date());
-        const lastPickup = new Date(today + 'T00:00:00Z');
-        lastPickup.setUTCDate(lastPickup.getUTCDate() + 90);
-        const latestDate = lastPickup.toISOString().slice(0, 10);
-        show('Reserve ' + product.name, allowanceCard(allowance) + '<p>Reserving as ' + safe(user.name) +
-            '. Wait for approval before visiting the store. You can make up to five reservations per pickup date, including cancellations. Uncollected reservations are automatically cancelled the next day.</p><form>' + (variantOptions(product) || '<p class="product-variants"><strong>Color</strong> <span>No options listed</span></p>') + '<label for="reservationQuantity">Quantity</label><div class="reservation-quantity"><button type="button" class="secondary" data-quantity-step="-1" aria-label="Decrease quantity">−</button><input id="reservationQuantity" name="quantity" type="number" min="1" max="' +
-            limit + '" value="1" required><button type="button" class="secondary" data-quantity-step="1" aria-label="Increase quantity">+</button></div><label>Pickup date<input name="pickup" type="date" min="' +
+        if (['Temporarily Restricted','Suspended'].includes(penalty.status)) {
+            show('Reservation unavailable',reservationPenaltyCard(penalty));
+            return;
+        }
+        const {today,latest:latestDate,days} = pickupWindow;
+        const latestLabel = new Intl.DateTimeFormat('en-PH',{dateStyle:'long',timeZone:'Asia/Manila'})
+            .format(new Date(latestDate + 'T00:00:00+08:00'));
+        const period = days === 3 ? 'three days' : days === 1 ? 'one day' : days + ' days';
+        const warning = days === 0 ? 'Please note: You can only schedule your pickup for today.'
+            : 'Please note: You can only schedule your pickup within ' + period +
+              ' from today. Reservations beyond this period are not allowed.';
+        const pickupNotice = '<p id="pickupWindowNotice"><strong>' + safe(warning) +
+            '</strong><br>Latest pickup date: ' + safe(latestLabel) + ' (Philippine time)</p>';
+        show('Reserve ' + product.name, allowanceCard(allowance) + reservationPenaltyCard(penalty) + '<p>Reserving as ' + safe(user.name) +
+            '. Wait for approval before visiting the store. You can make up to five reservations per day, including cancellations. Uncollected reservations are automatically cancelled the next day.</p><form>' + (variantOptions(product) || '<p class="product-variants"><strong>Color</strong> <span>No options listed</span></p>') + '<label for="reservationQuantity">Quantity</label><div class="reservation-quantity"><button type="button" class="secondary" data-quantity-step="-1" aria-label="Decrease quantity">−</button><input id="reservationQuantity" name="quantity" type="number" min="1" max="' +
+            limit + '" value="1" required><button type="button" class="secondary" data-quantity-step="1" aria-label="Increase quantity">+</button></div>' + pickupNotice + '<label>Pickup date<input name="pickup" aria-describedby="pickupWindowNotice" type="date" min="' +
             today + '" max="' + latestDate + '" value="' + today +
             '" required></label><button type="submit"' + (allowance.remaining === 0 ? ' disabled' : '') + '>Submit reservation</button></form>');
 
@@ -156,6 +183,7 @@ function reservationSubmittedAt(value) {
             });
         }
         bind(async data => {
+            if (!data.pickup || data.pickup < today || data.pickup > latestDate) throw new Error(warning);
             try { await rpc('abdel_reserve', {
                 p_item: selectedProduct.id,
                 p_quantity: Number(data.quantity),
@@ -209,14 +237,14 @@ function reservationSubmittedAt(value) {
         if (!guard(showReservations)) return;
         await run(async () => {
             const accountId = user.id;
-            const [rows, allowance] = await Promise.all([
+            const [rows, allowance, penalty] = await Promise.all([
                 rpc('abdel_reservations', {p_admin:false}),
-                rpc('abdel_reservation_allowance')
+                rpc('abdel_reservation_allowance'), rpc('abdel_my_reservation_penalty')
             ]);
             if (user?.id !== accountId) return;
             try { localStorage.setItem('abdel:reservations-viewed:' + accountId, String(rows.length)); } catch {}
             document.getElementById('count').textContent = '';
-            show('My reservations', '<div id="reservationList">' + allowanceCard(allowance) +
+            show('My reservations', '<div id="reservationList">' + reservationPenaltyCard(penalty) + allowanceCard(allowance) +
                 '<div class="reservation-views" role="group" aria-label="Reservation status">' +
                 ['All', 'Pending', 'Approved', 'Received', 'Cancelled'].map(status =>
                     '<button type="button" class="secondary" data-reservation-view="' + status + '">' + status + '</button>'
@@ -267,5 +295,28 @@ function reservationSubmittedAt(value) {
     };
     accountButton.onclick=()=>accountPanel();
     client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){user=null;inquiryDrafts.clear();inquiryDraftOwner=null;window.AbdelCustomerFeatures?.setState(null,client);accountButton.textContent='Sign in';if(dialog.open)dialog.close();}if(event==='PASSWORD_RECOVERY'){recovery=true;setTimeout(resetPassword,0);}else if(event!=='INITIAL_SESSION')setTimeout(()=>refresh().catch(e=>notice.textContent=e.message),0);});
+    let catalogCheckPending = false;
+    async function checkCatalogStock() {
+        if (!ready || document.hidden || catalogCheckPending) return;
+        catalogCheckPending = true;
+        try {
+            const catalog = await rpc('abdel_catalog');
+            const stock = new Map(catalog.map(item => [item.id,item]));
+            let changed = false;
+            for (const item of items) {
+                const current = stock.get(item.id);
+                if (!current || item.remaining === current.remaining) continue;
+                item.remaining = current.remaining;
+                changed = true;
+            }
+            if (changed) render();
+        } catch {
+            // The next visible-page check can retry a failed request.
+        } finally {
+            catalogCheckPending = false;
+        }
+    }
+    document.addEventListener('visibilitychange',checkCatalogStock);
+    setInterval(checkCatalogStock,15000);
     refresh().catch(e=>notice.textContent=e.message);
 })();

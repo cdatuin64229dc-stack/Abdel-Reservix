@@ -7,6 +7,7 @@ function reservationSubmittedAt(value) {
 }
 const adminState = { tab: 'overview', reservations: [], inquiries: [], userId: null, search: '', filter: 'All', loading: false };
 const adminTabs = {
+    customers: ['Customer Management', 'Review reservation activity and customer penalties.'],
     overview: ['Store overview', 'A clear view of your store’s next steps.'],
     reservations: ['Reservations', 'Review requests, confirm pickups, and keep customers updated.'],
     inventory: ['Inventory', 'Manage stock, prices, and availability across your catalog.'],
@@ -135,13 +136,17 @@ function renderAdmin() {
         return;
     }
     window.AbdelInquiryInbox?.close(adminElement('adminContent'));
+    if (adminState.tab === 'customers') {
+        window.renderCustomerPenalties(adminElement('adminContent'),storeRpc);
+        return;
+    }
     if (adminState.tab === 'reports') {
         window.renderAdminReports(adminElement('adminContent'), adminState.reservations, items);
         return;
     }
     adminElement('adminContent').innerHTML = adminState.tab === 'overview' ? adminOverview() : adminState.tab === 'inventory' ? '' : adminState.tab === 'reservations' ? adminToolbar('Search customer, product, or reference…', ['All', 'Pending', 'Approved', 'Collected', 'Rejected', 'Cancelled']) : adminToolbar('Search customer or question…', ['All', 'Awaiting reply', 'Replied']);
     if (adminState.tab === 'inventory') window.mountInventorySku?.(adminElement('adminContent'), {
-        products: items, rpc: storeRpc, refresh: loadAdminDashboard,
+        products: items, reservations: adminState.reservations, rpc: storeRpc, refresh: loadAdminDashboard,
         uploadPhoto: file => window.uploadSkuPhoto(file, getStoreSupabase(), accountState.user.id),
         photo: product => {
             const holder = document.createElement('div');

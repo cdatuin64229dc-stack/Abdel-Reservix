@@ -1,3 +1,16 @@
+window.netReportMovements = function (movements) {
+    if (!Array.isArray(movements)) return movements;
+    const latest = new Map();
+    for (const row of movements) {
+        if (row.adjustment_of == null) continue;
+        const previous = latest.get(row.adjustment_of);
+        if (!previous || row.id > previous.id) latest.set(row.adjustment_of,row);
+    }
+    return movements.filter(row => row.adjustment_of == null)
+        .map(row => latest.has(row.id) ? {...row,quantity:-latest.get(row.id).effective_quantity} : row)
+        .filter(row => Number(row.quantity) !== 0);
+};
+
 window.drawReportGraphs = function (host, reservations, movements) {
     const groups = new Map();
     const byDay = new Map();
