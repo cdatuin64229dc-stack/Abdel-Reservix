@@ -33,7 +33,7 @@ items.push(...photographedCatalog.map(product => ({ ...product })));
 <div class="card-body">
 <span class="category">${p.category === "Lighting" ? "Lights" : p.category}</span>
 <h3>${escapeHTML(p.name)}</h3>${productVariant(p) ? '<p class="product-color">Color: ' + escapeHTML(productVariant(p)) + '</p>' : ''}<p class="product-description">${escapeHTML(p.description)}</p>
-<div class="price">${catalogPrice(p)}</div>
+<div class="price">${peso(p.price)}</div>
 <button onclick="details(${p.id})">View product ↗</button>
 </div></article>`).join("") || '<p class="empty">No matching products found.</p>';
             document.querySelectorAll(".filters button").forEach(b => {
@@ -61,7 +61,7 @@ items.push(...photographedCatalog.map(product => ({ ...product })));
             const p = items.find(x => x.id === id);
             openDialog(p.name, `
 <p>${escapeHTML(p.description)}</p>
-<h3>${catalogPrice(p)}</h3>
+<h3>${peso(p.price)}</h3>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"><button ${p.available ? "" : "disabled"} data-reserve-product onclick="reserve(${id})">${p.available ? "Reserve this item" : "Currently unavailable"}</button>
 <button class="secondary" onclick="inquiry(${id})">Ask a question</button></div>
 <div class="image" style="border-radius:10px">${productVisual(p)}</div>

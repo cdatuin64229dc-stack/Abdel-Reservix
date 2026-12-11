@@ -94,7 +94,7 @@
         let ascending = true;
         const columns = [
             ['SKU','sku'],['Product Name','name'],['Category'],['Variant'],
-            ['Unit Price','price'],['Available Stock','remaining'],['Stock Status'],['Actions']
+            ['Unit Price','price'],['Available Stock','remaining'],['Stock Status'],['Accept reservations'],['Actions']
         ];
         for (const [label,key] of columns) {
             const header = make('th');
@@ -110,6 +110,62 @@
             headers.append(header);
         }
         const active = products.filter(p => !p.archived && p.sku);
+        const availabilityChanges = new Map();
+        const availabilityHeader = headers.cells[columns.length - 2];
+        availabilityHeader.replaceChildren();
+        const selectAll = field(availabilityHeader,'Accept reservations for all shown','all-availability','checkbox');
+        selectAll.className = 'sku-availability-checkbox';
+        let availabilityRows = [];
+        let savingAvailability = false;
+        const acceptsReservations = product => availabilityChanges.get(product.id) ?? Boolean(product.available);
+
+        function setAvailability(product, available) {
+            if (available === Boolean(product.available)) availabilityChanges.delete(product.id);
+            else availabilityChanges.set(product.id,available);
+        }
+
+        function updateAvailabilityControls() {
+            let checked = 0;
+            for (const {product, checkbox} of availabilityRows) {
+                checkbox.checked = acceptsReservations(product);
+                checkbox.disabled = savingAvailability;
+                if (checkbox.checked) checked++;
+            }
+            selectAll.checked = availabilityRows.length > 0 && checked === availabilityRows.length;
+            selectAll.indeterminate = checked > 0 && checked < availabilityRows.length;
+            selectAll.disabled = savingAvailability || !availabilityRows.length;
+            saveAvailability.disabled = savingAvailability || !availabilityChanges.size;
+            saveAvailability.textContent = availabilityChanges.size
+                ? `Save reservation settings (${availabilityChanges.size})` : 'Save reservation settings';
+        }
+
+        selectAll.onchange = () => {
+            for (const {product} of availabilityRows) setAvailability(product,selectAll.checked);
+            updateAvailabilityControls();
+        };
+
+        const saveAvailability = button('Save reservation settings',async () => {
+            const edits = active.filter(product => availabilityChanges.has(product.id)).map(product => ({
+                id:product.id, stock:Number(product.stock), price:Number(product.price),
+                available:acceptsReservations(product), previousStock:Number(product.stock),
+                previousPrice:Number(product.price), previousAvailable:Boolean(product.available)
+            }));
+            if (savingAvailability || !edits.length) return;
+            savingAvailability = true;
+            status.textContent = '';
+            updateAvailabilityControls();
+            try {
+                await rpc('abdel_save_inventory',{p_products:edits});
+                for (const product of active) product.available = acceptsReservations(product);
+                availabilityChanges.clear();
+                status.textContent = 'Reservation settings saved.';
+            } catch (error) {
+                status.textContent = error.message;
+            } finally {
+                savingAvailability = false;
+                updateAvailabilityControls();
+            }
+        });
         let lastAttempt = null;
 
         function show(title, content) {
@@ -530,7 +586,7 @@
         });
         openCashier.dataset.quickStockOut = '';
         toolbar.append(openCashier,button('Add product or variant',run(() => editProduct())),
-            button('Manage prefixes',run(editCategories)));
+            button('Manage prefixes',run(editCategories)),saveAvailability);
         function stockStatus(product) {
             if (Number(product.remaining) <= 0) return ['out','Out of Stock'];
             if (Number(product.remaining) <= Number(product.low_stock_threshold ?? 5)) return ['low','Low Stock'];
@@ -570,6 +626,7 @@
                 else header.removeAttribute('aria-sort');
             }
             rows.replaceChildren();
+            availabilityRows = [];
             for (const product of visible) {
                 const [level,statusLabel] = stockStatus(product);
                 const row = rows.insertRow();
@@ -582,6 +639,16 @@
                 const badge = make('span',statusLabel);
                 badge.className = 'sku-badge sku-badge-' + level;
                 row.insertCell().append(badge);
+                const checkbox = make('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'sku-availability-checkbox';
+                checkbox.setAttribute('aria-label','Accept reservations for ' + product.name + ' (' + product.sku + ')');
+                checkbox.onchange = () => {
+                    setAvailability(product,checkbox.checked);
+                    updateAvailabilityControls();
+                };
+                row.insertCell().append(checkbox);
+                availabilityRows.push({product,checkbox});
                 const actions = make('div');
                 actions.className = 'sku-row-actions';
                 actions.append(
@@ -595,6 +662,7 @@
                 cell.colSpan = columns.length;
                 cell.textContent = 'No products match your filters.';
             }
+            updateAvailabilityControls();
             count.textContent = visible.length + ' of ' + active.length + ' products';
             found.scrollTop = 0;
         }
