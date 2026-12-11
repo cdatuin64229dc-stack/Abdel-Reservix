@@ -358,10 +358,9 @@
         .walkthrough video {
             display: block;
             width: 100%;
-            aspect-ratio: 4/3;
+            aspect-ratio: 8/5;
             background: #152751;
-            object-fit: contain;
-            filter: grayscale(1) sepia(.38) hue-rotate(175deg)
+            object-fit: contain
         }
 
         .walkthrough figcaption {

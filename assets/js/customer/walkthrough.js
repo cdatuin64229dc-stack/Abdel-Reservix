@@ -13,6 +13,7 @@
     chapters.forEach(chapter => chapter.addEventListener('click', () => {
         const start = () => {
             video.currentTime = Number(chapter.dataset.videoTime);
+            updateChapter();
             video.play().catch(() => {
                 message.textContent = 'Select Play on the video to continue, or read the steps below.';
                 message.hidden = false;
@@ -22,13 +23,14 @@
         else video.addEventListener('loadedmetadata', start, { once: true });
     }));
     video.addEventListener('timeupdate', updateChapter);
+    video.addEventListener('seeked', updateChapter);
     video.addEventListener('play', () => { message.hidden = true; });
     video.addEventListener('error', () => {
-        message.textContent = 'Video unavailable in this browser. Follow the four steps or read the transcript.';
+        message.textContent = 'Video unavailable in this browser. Follow the four steps below.';
         message.hidden = false;
     });
     video.querySelector('source').addEventListener('error', () => {
-        message.textContent = 'Video unavailable in this browser. Follow the four steps or read the transcript.';
+        message.textContent = 'Video unavailable in this browser. Follow the four steps below.';
         message.hidden = false;
     });
     updateChapter();
