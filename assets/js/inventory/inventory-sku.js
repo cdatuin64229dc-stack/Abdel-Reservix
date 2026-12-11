@@ -26,7 +26,16 @@
         bytes[8] = (bytes[8] & 63) | 128;
         return Array.from(bytes,(byte,index) => ([4,6,8,10].includes(index) ? '-' : '') + byte.toString(16).padStart(2,'0')).join('');
     }
-    window.uploadSkuPhoto = async function (file,client,userId) {
+    async function abandonPhoto(rpc,path) {
+        try {
+            await rpc('abdel_abandon_product_image',{p_path:path});
+        } catch (error) {
+            // The upload registration still expires if the immediate cleanup request fails.
+            console.warn('Product photo cleanup will retry after upload registration expires.',error);
+        }
+    }
+
+    window.uploadSkuPhoto = async function (file,client,userId,rpc) {
         if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10*1024*1024) {
             throw new Error('Choose a JPG, PNG, or WebP photo up to 10 MB.');
         }
@@ -47,10 +56,25 @@
         const hex = Array.from(bytes,value => value.toString(16).padStart(2,'0')).join('');
         const name = [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
         const path = userId + '/' + name + '.jpg';
-        const {error} = await client.storage.from('abdel-product-images').upload(path,blob,{contentType:'image/jpeg',upsert:false});
-        if (error) throw error;
+        await rpc('abdel_register_product_image',{p_path:path});
+        try {
+            const {error} = await client.storage.from('abdel-product-images').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+            if (error) throw error;
+        } catch (error) {
+            await abandonPhoto(rpc,path);
+            throw error;
+        }
         return path;
     };
+
+    async function saveProductWithPhoto(rpc,payload,uploadedPhoto) {
+        try {
+            return await rpc('abdel_sku_product_save',{p_product:payload});
+        } catch (error) {
+            if (uploadedPhoto) await abandonPhoto(rpc,uploadedPhoto);
+            throw error;
+        }
+    }
 
     window.mountInventorySku = (host, {products, reservations = [], rpc, refresh, photo, uploadPhoto}) => {
         if (!host || !products.some(product => product.sku)) return;
@@ -246,10 +270,11 @@
                 const payload = Object.fromEntries(values);
                 const file = values.get('photo');
                 delete payload.photo;
-                const image = file?.size ? await uploadPhoto(file) : product?.image_path || '';
+                const uploadedPhoto = file?.size ? await uploadPhoto(file) : '';
+                const image = uploadedPhoto || product?.image_path || '';
                 Object.assign(payload,{id:product?.id ?? null, price:Number(payload.price), stock:Number(payload.stock || 0),
                     available:available.checked,image_path:image,low_stock_threshold:product?.low_stock_threshold ?? 5});
-                await rpc('abdel_sku_product_save',{p_product:payload});
+                await saveProductWithPhoto(rpc,payload,uploadedPhoto);
                 dialog.close();
                 await refresh();
             },'Save product');

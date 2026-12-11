@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
-    "test": "node tests/supabase-database.mjs && node tests/supabase-client.mjs"
+    "test": "node tests/supabase-database.mjs && node tests/supabase-client.mjs && node tests/product-image-cleanup.mjs"
   },
   "engines": { "node": ">=22" },
   "devDependencies": { "@electric-sql/pglite": "0.5.16" }
