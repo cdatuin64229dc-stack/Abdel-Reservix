@@ -83,12 +83,27 @@ async function loadAdminDashboard() {
 
 function adminReservationTable(rows, compact = false) {
     if (!rows.length) return adminEmpty('No reservations here', 'New customer requests will appear here when they arrive.');
-    return `<div class="admin-table-scroll"><table class="admin-table"><thead><tr><th>Reservation</th><th>Customer</th><th>Pickup</th>${compact ? '' : '<th>Total</th><th>Status</th>'}<th>Actions</th></tr></thead><tbody>${rows.map(row => `<tr><td><strong>${escapeHTML(adminProductName(row.item))}</strong><small>${escapeHTML(row.quantity)} unit${row.quantity === 1 ? '' : 's'}</small><small class="admin-reference" title="${escapeHTML(row.id)}">Ref ${escapeHTML(items.find(product => Number(product.id) === Number(row.item))?.sku || adminProductName(row.item))} | ${escapeHTML(String(row.id).slice(-8))}</small><small>Submitted: ${escapeHTML(reservationSubmittedAt(row.created_at))}</small></td><td class="admin-customer"><strong>${escapeHTML(row.customer)}</strong><small>${escapeHTML(row.email)}</small><small>Phone: ${escapeHTML(row.phone || 'Unavailable')}</small></td><td>${escapeHTML(adminDate(row.pickup))}${row.cancellation_reason ? "<small>Cancellation reason: " + escapeHTML(row.cancellation_reason) + "</small>" : ""}${["Pending", "Approved"].includes(row.status) && row.pickup ? "<small>Auto-cancels the next day if uncollected</small>" : ""}</td>${compact ? '' : `<td>${peso(row.unitPrice * row.quantity)}</td><td>${adminStatus(row.status)}</td>`}<td><div class="table-actions">${row.status === 'Pending' ? `<button data-reservation-id="${escapeHTML(row.id)}" data-next-status="Approved">Approve</button><button class="secondary" data-reservation-id="${escapeHTML(row.id)}" data-next-status="Rejected">Reject</button>` : ''}${row.status === 'Approved' ? `<button data-reservation-id="${escapeHTML(row.id)}" data-next-status="Collected">Mark as picked up</button>` : ''}${!compact && ['Pending', 'Approved'].includes(row.status) ? `<button class="secondary" data-reservation-id="${escapeHTML(row.id)}" data-next-status="Cancelled">Cancel</button>` : ''}${!['Pending', 'Approved'].includes(row.status) ? '<small>Complete</small>' : ''}</div></td></tr>`).join('')}</tbody></table></div>`;
+    const selectionStatus = compact ? '' : '<p class="admin-selection-count" role="status" data-reservation-selection-count>0 selected</p>';
+    const selectionHeader = compact ? '' : '<th scope="col"><input type="checkbox" data-select-all-reservations aria-label="Select all visible reservations"></th>';
+    return `${selectionStatus}<div class="admin-table-scroll"><table class="admin-table"><thead><tr>${selectionHeader}<th>Reservation</th><th>Customer</th><th>Pickup</th>${compact ? '' : '<th>Total</th><th>Status</th>'}<th>Actions</th></tr></thead><tbody>${rows.map(row => `<tr>${compact ? '' : `<td><input type="checkbox" data-select-reservation aria-label="Select reservation ${escapeHTML(row.id)}"></td>`}<td><strong>${escapeHTML(adminProductName(row.item))}</strong><small>${escapeHTML(row.quantity)} unit${row.quantity === 1 ? '' : 's'}</small><small class="admin-reference" title="${escapeHTML(row.id)}">Ref ${escapeHTML(items.find(product => Number(product.id) === Number(row.item))?.sku || adminProductName(row.item))} | ${escapeHTML(String(row.id).slice(-8))}</small><small>Submitted: ${escapeHTML(reservationSubmittedAt(row.created_at))}</small></td><td class="admin-customer"><strong>${escapeHTML(row.customer)}</strong><small>${escapeHTML(row.email)}</small><small>Phone: ${escapeHTML(row.phone || 'Unavailable')}</small></td><td>${escapeHTML(adminDate(row.pickup))}${row.cancellation_reason ? "<small>Cancellation reason: " + escapeHTML(row.cancellation_reason) + "</small>" : ""}${["Pending", "Approved"].includes(row.status) && row.pickup ? "<small>Auto-cancels the next day if uncollected</small>" : ""}</td>${compact ? '' : `<td>${peso(row.unitPrice * row.quantity)}</td><td>${adminStatus(row.status)}</td>`}<td><div class="table-actions">${row.status === 'Pending' ? `<button data-reservation-id="${escapeHTML(row.id)}" data-next-status="Approved">Approve</button><button class="secondary" data-reservation-id="${escapeHTML(row.id)}" data-next-status="Rejected">Reject</button>` : ''}${row.status === 'Approved' ? `<button data-reservation-id="${escapeHTML(row.id)}" data-next-status="Collected">Mark as picked up</button>` : ''}${!compact && ['Pending', 'Approved'].includes(row.status) ? `<button class="secondary" data-reservation-id="${escapeHTML(row.id)}" data-next-status="Cancelled">Cancel</button>` : ''}${!['Pending', 'Approved'].includes(row.status) ? '<small>Complete</small>' : ''}</div></td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function adminProductThumbnail(product, size) {
     const image = productImageUrl(product);
     return image ? `<img src="${escapeHTML(image)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">` : '';
+}
+
+function updateReservationSelection(input) {
+    const results = adminElement('adminResults');
+    const selectAll = results.querySelector('[data-select-all-reservations]');
+    const checkboxes = [...results.querySelectorAll('[data-select-reservation]')];
+    if (input === selectAll) {
+        for (const checkbox of checkboxes) checkbox.checked = selectAll.checked;
+    }
+    const selectedCount = checkboxes.filter(checkbox => checkbox.checked).length;
+    selectAll.checked = selectedCount === checkboxes.length;
+    selectAll.indeterminate = selectedCount > 0 && selectedCount < checkboxes.length;
+    results.querySelector('[data-reservation-selection-count]').textContent = `${selectedCount} selected`;
 }
 
 function adminOverview() {
@@ -230,6 +245,9 @@ adminElement('adminContent').addEventListener('input', event => {
 });
 adminElement('adminContent').addEventListener('change', event => {
     if (event.target.id === 'adminFilter') { adminState.filter = event.target.value; renderAdminResults(); }
+    if (event.target.matches('[data-select-all-reservations], [data-select-reservation]')) {
+        updateReservationSelection(event.target);
+    }
 });
 document.addEventListener('abdel:state', () => {
     if (!isStoreAdmin() || (adminState.userId && adminState.userId !== accountState.user.id)) {
