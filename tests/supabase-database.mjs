@@ -102,5 +102,19 @@ try {
     await db.exec(additionalProducts);
     check((await db.query('select price::float as price from public.abdel_products where id=1')).rows[0].price === 899, 'Rerunning migration overwrote inventory.');
     check((await db.query('select count(*)::int as count from public.abdel_reservations')).rows[0].count === 7, 'Rerunning migration lost bookings.');
+    await db.exec(await readFile(new URL('../supabase/migrations/20261211155122_archive_products.sql', import.meta.url), 'utf8'));
+    await as(null);
+    await denied('select public.abdel_archive_product(2)');
+    await as('alice');
+    await denied('select public.abdel_archive_product(2)');
+    const pendingBooking = (await list()).find(row => row.item === 2 && row.status === 'Pending');
+    await as('owner');
+    await db.query('select public.abdel_archive_product(2)');
+    await db.query('select public.abdel_archive_product(2)');
+    check(!(await state()).products.some(product => product.id === 2), 'Archived product is still in the catalog.');
+    await db.query('select public.abdel_change_reservation($1,$2)', [pendingBooking.id, 'Approved']);
+    check((await list(true)).some(row => row.id === pendingBooking.id && row.status === 'Approved'), 'Archiving blocked an existing reservation.');
+    await as('bob');
+    await denied("select public.abdel_reserve(2,1,(now() at time zone 'Asia/Manila')::date+1,350)", [], /STOCK_CHANGED|UNAVAILABLE/);
     console.log('Passed ' + checks + ' PostgreSQL checks: migration/idempotence, verification, RLS, role protection, private records, stock/price limits, owner actions, and rate limits.');
 } finally { await db.close(); }

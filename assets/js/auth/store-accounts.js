@@ -40,12 +40,12 @@ function reservationSubmittedAt(value) {
         let error=form.querySelector('.auth-error');if(!error){error=document.createElement('p');error.className='auth-error';error.setAttribute('role','alert');form.append(error);}error.hidden=true;
         try{await operation(values);}catch(e){error.textContent=e.message;error.hidden=false;}finally{busy=false;buttons.forEach(b=>b.disabled=false);}
     };}
+    const isPreviousCatalog = catalog => catalog.length > 0 && catalog.every(product => product.id <= 44);
     async function refresh(){
         const state=await rpc('abdel_bootstrap');user=state.user;ready=true;
         if(inquiryDraftOwner!==user?.id){inquiryDrafts.clear();inquiryDraftOwner=user?.id||null;}
         const catalog = state.products || [];
-        const awaitingCatalogUpdate = catalog.length > 0 && catalog.every(product => product.id <= 44);
-        const visibleProducts = awaitingCatalogUpdate ? photographedCatalog.map(product => ({ ...product })) : catalog;
+        const visibleProducts = isPreviousCatalog(catalog) ? photographedCatalog.map(product => ({ ...product })) : catalog;
         items.splice(0, items.length, ...visibleProducts.filter(product => !product.archived));
         accountButton.textContent=user?'My account':'Sign in';
         let viewed = 0;
@@ -305,6 +305,10 @@ function reservationSubmittedAt(value) {
         try {
             const catalog = await rpc('abdel_catalog');
             const stock = new Map(catalog.map(item => [item.id,item]));
+            if (!isPreviousCatalog(catalog) && items.some(item => !stock.has(item.id))) {
+                await refresh();
+                return;
+            }
             let changed = false;
             for (const item of items) {
                 const current = stock.get(item.id);

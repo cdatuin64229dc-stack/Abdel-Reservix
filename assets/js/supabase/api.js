@@ -1,11 +1,12 @@
 function applyAccountState(result) {
     if ('user' in result) accountState.user = result.user;
     if ('bookingCount' in result) accountState.bookingCount = result.bookingCount;
-    if (result.products) result.products.forEach(p => {
-        const product = items.find(item => item.id === p.id);
-        if (product) Object.assign(product, p);
-        else if (!p.archived) items.push(p);
-    });
+    if (result.products) {
+        const previous = new Map(items.map(product => [product.id, product]));
+        const catalog = result.products.filter(product => !product.archived)
+            .map(product => ({ ...previous.get(product.id), ...product }));
+        items.splice(0, items.length, ...catalog);
+    }
     const accountButton = document.getElementById('accountButton');
     const ownerButton = document.getElementById('ownerButton');
     if (accountButton) accountButton.textContent = accountState.user ? 'My account' : 'Sign in';

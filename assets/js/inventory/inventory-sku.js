@@ -273,6 +273,18 @@
             show(product ? 'Edit SKU and product' : 'Add product or variant',editor);
         }
 
+        function deleteProduct(product) {
+            const form = make('form');
+            form.append(make('p', `Remove ${product.name} (${product.sku}) from Inventory and the storefront? Existing reservations remain in reservation history.`));
+            formAction(form, async () => {
+                await rpc('abdel_archive_product', {p_id:product.id});
+                dialog.close();
+                await refresh();
+            }, 'Delete product');
+            form.append(button('Keep product', () => dialog.close()));
+            show('Delete product', form);
+        }
+
         async function editCategories() {
             const categories = await rpc('abdel_inventory_categories');
             const form = make('form');
@@ -653,7 +665,8 @@
                 actions.className = 'sku-row-actions';
                 actions.append(
                     actionIcon('Stock Out','M3 7h18v13H3zM3 7l2-4h14l2 4M9 13h6',product,() => quickOut(product),level==='out'),
-                    actionIcon('Edit SKU','m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z',product,run(() => editProduct(product)))
+                    actionIcon('Edit SKU','m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z',product,run(() => editProduct(product))),
+                    actionIcon('Delete product','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7',product,() => deleteProduct(product))
                 );
                 row.insertCell().append(actions);
             }
