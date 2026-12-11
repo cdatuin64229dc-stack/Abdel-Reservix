@@ -1,0 +1,67 @@
+.auth-tabs,.auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.auth-tabs>*{flex:1}.auth-status{padding:12px;background:#eef2f6;border-radius:8px}.auth-error{padding:12px;background:#fff0ed;color:#a12619;border-radius:8px}.auth-text{background:transparent;color:#1b346f;text-decoration:underline}.auth-password{position:relative;display:block}.auth-password input{padding-right:52px}.auth-password button{position:absolute;right:5px;top:5px;width:42px;height:42px;padding:10px;background:transparent;color:#1b346f}.auth-password svg{width:22px;height:22px}.auth-code{font-size:24px;letter-spacing:6px;text-align:center}.auth-password .eye-slash{display:none}.auth-password button[aria-pressed=true] .eye-slash{display:block}[hidden]{display:none!important}
+.image .product-photo{width:100%;height:100%;object-fit:contain;background:white}.customer-nav #customerNotificationCount{font-size:10px;min-width:0;margin-left:auto}#storeContactInfo{margin:0 0 20px}#storeContactInfo p{margin:4px 0;font-size:12px}
+.personal-info-header{display:flex;align-items:center;gap:15px;margin:8px 0 24px}.personal-avatar{display:grid;place-items:center;flex-shrink:0;width:56px;height:56px;border-radius:50%;background:#eaf2ff;color:#173f75;font-size:25px;font-weight:700}.personal-info-header h3{margin:0 0 5px}.personal-info-header p{margin:0;font-size:13px;color:#6f7991}.personal-info{border:1px solid #d5dce3;border-radius:10px;padding:18px 20px}.personal-info>h3{font-size:16px;margin:0 0 8px}.personal-info dl{margin:0}.personal-info dl>div{padding:13px 0;border-bottom:1px solid #e8ecf1}.personal-info dl>div:last-child{border:0;padding-bottom:0}.personal-info dt{font-size:12px;color:#6b758c;margin-bottom:6px}.personal-info dd{margin:0;font-size:14px;overflow-wrap:anywhere}
+.auth-password input{display:block;margin:0}.auth-password button{top:50%;right:4px;bottom:auto;transform:translateY(-50%);margin:0;display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:7px;line-height:1}.auth-password svg{display:block;flex-shrink:0}
+
+.status[data-reservation-status="Pending"] {
+    background: #fff2d5;
+    color: #7b541a;
+}
+
+.status[data-reservation-status="Approved"] {
+    background: #e1e9f1;
+    color: #364c7f;
+}
+
+.status[data-reservation-status="Rejected"],
+.status[data-reservation-status="Cancelled"] {
+    background: #f9e9e5;
+    color: #8f302d;
+}
+.account-record { padding: 16px; margin: 12px 0; border: 1px solid #d8e3f2; border-radius: 12px; background: #fff; }
+.account-record-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+.account-record-heading strong { color: #172b49; }
+.account-record-heading .status { font-size: 12px; padding: 4px 8px; border-radius: 6px; background: #eaf2ff; }
+.account-record p { margin: 8px 0; overflow-wrap: anywhere; }
+.account-record small, .account-record dt, .account-record .account-reference { color: #475b76; font-size: 12px; }
+.account-record .account-reference span { display: block; font-family: monospace; overflow-wrap: anywhere; }
+.account-record-facts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 12px 0; }
+.account-record-facts dd { margin: 3px 0 0; font-size: 14px; font-weight: 600; }
+.account-record button { margin-top: 8px; }
+.account-record[data-unread="true"] { background: #f3f7ff; border-inline-start: 3px solid #3269ac; }
+.customer-enquiry .inquiry-conversation { max-height: 280px; overflow-y: auto; }
+
+#dialog:has(#customerInquiryInbox, #reservationList, #notificationError) {
+    box-sizing: border-box;
+    width: min(720px, calc(100% - 24px));
+    padding: clamp(16px, 4vw, 32px);
+}
+
+#dialog:has(#customerInquiryInbox) {
+    width: min(1000px, calc(100% - 24px));
+}
+
+#dialog:has(#customerInquiryInbox, #reservationList, #notificationError) .dialog-head {
+    gap: 16px;
+    margin-bottom: clamp(16px, 3vw, 24px);
+}
+
+#dialogContent > #reservationList .account-record,
+#dialogContent:has(#notificationError) > .account-record {
+    padding: clamp(18px, 4vw, 26px);
+    margin: 0 0 clamp(14px, 3vw, 22px);
+}
+
+#dialogContent > #reservationList .account-record p,
+#dialogContent:has(#notificationError) > .account-record p {
+    margin-block: 12px;
+}
+#reservationList progress, .account-record progress { width: min(100%, 22rem); accent-color: #175cb0; }
+
+.reservation-views { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.reservation-views button { width: auto; margin: 0; }
+.reservation-views button[aria-pressed="true"] { background: #194a86; color: white; }
+
+.personal-info-title { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+.personal-info-title h3 { font-size:16px; margin:0; }
+.personal-info-title button { width:auto; margin:0; padding:7px 14px; }

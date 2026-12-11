@@ -1,0 +1,47 @@
+{
+  "tool": "Built-in image_gen",
+  "useCase": "product-mockup",
+  "promptTemplate": "Use case: product-mockup\nAsset type: e-commerce catalog product image for Abdel Dry Goods.\nPrimary request: A polished, realistic studio product illustration of {name}.\nSubject: {subject}\nScene/backdrop: seamless warm ivory background (#f4f3eb) and a subtle soft natural contact shadow on the same ivory surface.\nStyle/medium: refined realistic product photography, detailed materials, crisp silhouette, understated and trustworthy neighborhood electronics shop.\nComposition/framing: square 1:1 image, a single centered product arrangement with every component entirely inside the frame, product occupying about 65 percent of the canvas, generous clean empty margin on all four sides for use in responsive cards. Camera at product eye level, consistent three-quarter perspective.\nLighting/mood: soft diffused studio lighting from upper left, gentle shadows, no dramatic glow.\nConstraints: unbranded illustrative product; no labels, no letters, no captions, no prices, no logo, no watermark, no collage, no decorative props, no humans, no frames. Match a consistent warm ivory background across the set.",
+  "subjects": [
+    {
+      "id": 1,
+      "name": "Bluetooth Speaker",
+      "subject": "One compact cylindrical portable Bluetooth speaker, charcoal woven acoustic fabric, dark green rubber end caps, tactile small control buttons, resting horizontally at a slight three-quarter angle."
+    },
+    {
+      "id": 2,
+      "name": "Solar Light Bulb",
+      "subject": "One rechargeable white solar LED light bulb with a small hanging hook and one small rectangular dark-blue photovoltaic panel connected by a neat short black cable, arranged as a compact home solar lighting kit."
+    },
+    {
+      "id": 3,
+      "name": "Rechargeable Flashlight",
+      "subject": "One rechargeable handheld flashlight, matte charcoal aluminum body, broad silver reflector in a modest circular head, textured grip, dark green accent ring, lying diagonally in a three-quarter view with the lens visible."
+    },
+    {
+      "id": 4,
+      "name": "Phone Accessories",
+      "subject": "One neat compact group of mobile phone accessories: a white USB wall charger with two round pins, a coiled white USB-C charging cable, and a pair of white wired earbuds, clearly separate and realistically connected where appropriate."
+    },
+    {
+      "id": 5,
+      "name": "Mobile Phone",
+      "subject": "One modern affordable unbranded smartphone standing vertically in a three-quarter front view, slim graphite frame, screen displaying a soft abstract sage-green and pale cream gradient wallpaper, tiny centered camera hole, no text and no app logos."
+    },
+    {
+      "id": 6,
+      "name": "AM/FM Radio",
+      "subject": "One compact portable AM/FM radio, charcoal black and warm-gray body, large circular speaker grille on the left, analogue tuning scale and two round knobs on the right, telescopic metal antenna angled up, small carrying handle, three-quarter front view."
+    },
+    {
+      "id": 7,
+      "name": "Rechargeable Headlight",
+      "subject": "One rechargeable outdoor LED headlamp with a wide olive-green elastic head strap in a tidy loop, compact charcoal lamp housing centered at the front, large round lens and small orange power button, three-quarter front view. Clearly a head-worn light, not a handheld flashlight."
+    },
+    {
+      "id": 8,
+      "name": "Diving Light",
+      "subject": "One waterproof diving torch, short sturdy black cylindrical body with bright yellow rubber grip accents, wide circular glass lens facing toward the viewer at a three-quarter diagonal angle, attached black wrist lanyard in a neat loop. Clearly a compact diving light."
+    }
+  ]
+}

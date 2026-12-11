@@ -1,0 +1,20 @@
+.customer-layout{max-width:1500px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:215px minmax(0,1fr);gap:24px;align-items:start}.customer-content{min-width:0}.customer-sidebar{position:sticky;top:110px;margin-top:26px;background:white;border:1px solid #d5dce3;border-radius:14px;padding:23px 13px}.customer-menu-heading{display:block;font-size:10px;font-weight:700;color:#727e99;letter-spacing:1.6px;margin:0 10px 15px}.customer-sidebar .customer-nav{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:0;margin:0;max-width:none}.customer-nav button,.customer-nav a{display:flex;align-items:center;gap:11px;text-align:left;width:100%;border-radius:8px;background:transparent;color:#646d83;font-size:13px;padding:12px 11px;line-height:1.4}.customer-nav button>span:first-child,.customer-nav a>span:first-child{font-size:17px;min-width:17px;text-align:center}.customer-nav #customerAccountLabel{font-size:12px;font-weight:inherit;text-align:left}.customer-nav button:hover,.customer-nav a:hover{background:#eaf2ff;filter:none}.customer-nav .active{background:#173f75;color:white;font-weight:600}.customer-nav .active:hover{background:#173f75}.customer-nav .account-divider{padding-top:20px;margin-top:12px;border-top:1px solid #dfe5eb}.customer-menu-toggle{display:none}#catalog,#how,#about{scroll-margin-top:110px}.customer-sidebar button:focus-visible,.customer-sidebar a:focus-visible{outline:3px solid #8b9fb6;outline-offset:2px}@media(max-width:1000px){.customer-layout{grid-template-columns:185px minmax(0,1fr);padding:0 14px;gap:14px}.customer-sidebar{padding:20px 9px}.customer-nav button,.customer-nav a{font-size:12px;padding:11px 9px;gap:8px}}@media(max-width:700px){.customer-layout{display:block;padding:0}.customer-sidebar{position:static;margin:14px 16px 0;padding:9px;border-radius:10px}.customer-menu-toggle{display:block;background:#173f75;width:100%;text-align:left;padding:11px 14px;font-size:13px}.customer-menu{display:none;padding-top:16px}.customer-sidebar.menu-open .customer-menu{display:block}.customer-sidebar .customer-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.customer-menu>.customer-menu-heading{margin-bottom:10px}.customer-nav .account-divider{grid-column:1/-1;margin:9px 10px 3px;padding-top:12px}.customer-nav button,.customer-nav a{font-size:12px;padding:10px 9px}.customer-nav #customerAccountLabel{font-size:11px}#catalog,#how,#about{scroll-margin-top:95px}}
+
+/* Align the storefront with the viewport while retaining the mobile menu. */
+@media (min-width: 701px) {
+    .customer-layout {
+        margin-inline: 0 auto;
+        padding-inline: 8px 16px;
+        grid-template-columns: clamp(145px, 17vw, 195px) minmax(0, 1fr);
+        gap: clamp(10px, 1.4vw, 20px);
+    }
+    .customer-content .hero {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: clamp(14px, 2vw, 32px);
+    }
+    .customer-content .hero h1 { font-size: clamp(32px, 4vw, 60px); overflow-wrap: anywhere; }
+    .customer-content .hero-art { padding: clamp(12px, 2vw, 30px); }
+}
+@media (min-width: 701px) and (max-width: 850px) {
+    .customer-content .hero { grid-template-columns: minmax(0, 1fr); }
+}

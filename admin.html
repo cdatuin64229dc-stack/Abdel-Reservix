@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Admin Dashboard | Abdel Reservix</title>
+    <link rel="stylesheet" href="assets/css/shared/style.css">
+    <link rel="stylesheet" href="assets/css/admin/admin.css">
+    <script defer src="assets/js/vendor/supabase.js"></script>
+    <script defer src="assets/js/supabase/supabase-config.js"></script>
+    <script defer src="assets/js/data/product-images.js"></script>
+    <script defer src="assets/js/data/products.js"></script>
+    <script defer src="assets/js/shared/core.js"></script>
+    <script defer src="assets/js/auth/password-fields.js"></script>
+    <script defer src="assets/js/supabase/supabase-client.js"></script>
+    <script defer src="assets/js/supabase/api.js"></script>
+    <script defer src="assets/js/auth/accounts.js"></script>
+    <script defer src="assets/js/auth/password-reset.js"></script>
+    <script defer src="assets/js/customer/catalog.js"></script>
+    <script defer src="assets/js/reservations/reservations.js"></script>
+    <script defer src="assets/js/admin/owner.js"></script>
+    <script defer src="assets/js/inquiries/inquiries.js"></script>
+    <script defer src="assets/js/admin/admin.js"></script>
+<link rel="stylesheet" href="assets/css/shared/pickup-calendar.css">
+<script defer src="assets/js/reservations/pickup-calendar.js"></script>
+<script defer src="assets/js/inquiries/inquiry-conversation.js"></script>
+<link rel="stylesheet" href="assets/css/shared/inquiry-conversations.css">
+<link rel="stylesheet" href="assets/css/shared/inquiry-inbox.css">
+<script defer src="assets/js/inquiries/inquiry-inbox.js"></script>
+<link rel="stylesheet" href="assets/css/admin/inventory-sku.css">
+<script defer src="assets/js/inventory/inventory-sku.js"></script>
+    <script defer src="assets/js/shared/page-actions.js"></script>
+    <script defer src="assets/js/admin/reports.js"></script>
+<script defer src="assets/js/admin/report-charts.js"></script>
+<script defer src="assets/js/admin/customer-penalties.js"></script>
+    <script defer src="assets/js/shared/dialog-close.js"></script>
+    <link rel="stylesheet" href="assets/css/shared/blue-theme.css">
+</head>
+<body class="admin-page">
+    <section id="adminGate" class="admin-gate" aria-labelledby="gateTitle">
+        <a class="admin-brand" href="Abdel.html">Abdel Reservix<span>DRY GOODS</span></a>
+        <span class="admin-eyebrow">Store administration</span>
+        <h1 id="gateTitle">Checking your access…</h1>
+        <p id="gateDescription" role="status">Please wait while we verify your account with the store.</p>
+        <form id="adminLoginForm" hidden>
+            <label for="adminEmail">Admin email</label>
+            <input id="adminEmail" name="email" type="email" autocomplete="username" maxlength="254" required>
+            <label for="adminPassword">Password</label>
+            <input id="adminPassword" name="password" type="password" autocomplete="current-password" maxlength="72" required>
+            <button type="submit">Sign in to dashboard</button>
+        </form>
+        <div id="adminGateActions" class="admin-gate-actions" hidden>
+            <button id="adminCheckAccess" type="button">Check access again</button>
+            <button id="adminSwitchAccount" class="secondary" type="button">Use another account</button>
+        </div>
+        <button id="adminForgotPassword" class="account-text-button" type="button" hidden>Forgot your password?</button>
+        <a class="admin-return" href="Abdel.html">← Back to the store</a>
+    </section>
+
+    <div id="adminShell" class="admin-shell" hidden>
+        <aside class="admin-sidebar">
+            <a class="admin-brand" href="Abdel.html">Abdel Reservix<span>DRY GOODS</span></a>
+            <span class="sidebar-label">STORE MANAGEMENT</span>
+            <nav class="admin-navigation" aria-label="Admin dashboard">
+                <button type="button" data-admin-tab="overview" aria-current="page"><span aria-hidden="true">◫</span>Overview</button>
+                <button type="button" data-admin-tab="reservations"><span aria-hidden="true">▤</span>Reservations <span id="navPending" class="nav-count">0</span></button>
+                <button type="button" data-admin-tab="inventory"><span aria-hidden="true">▦</span>Inventory</button>
+                <button type="button" data-admin-tab="customers"><span aria-hidden="true">○</span>Customers</button>
+                <button type="button" data-admin-tab="reports"><span aria-hidden="true"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:0 0 16px;vertical-align:middle"><path d="M2 2v12h12M5 11V8m3 3V5m3 6V3"/></svg></span>Reports</button>
+                <button type="button" data-admin-tab="inquiries"><span aria-hidden="true">✉</span>Inquiry <span id="navQuestions" class="nav-count">0</span></button>
+            </nav>
+            <div class="admin-sidebar-footer">
+                <div class="admin-identity"><span id="adminInitial" aria-hidden="true">A</span><div><strong id="adminUserName"></strong><small>Store administrator</small></div></div>
+                <button id="adminSignOut" type="button">Sign out</button>
+            </div>
+        </aside>
+        <div class="admin-workspace">
+            <header class="admin-topbar">
+                <div><span class="admin-eyebrow">Abdel Dry Goods Trading</span><p id="adminBreadcrumb">Store management / Overview</p></div>
+                <div class="admin-topbar-actions"><a href="Abdel.html">View store ↗</a><button id="adminRefresh" class="secondary" type="button">↻ Refresh</button><button id="adminMobileSignOut" class="secondary admin-mobile-signout" type="button">Sign out</button></div>
+            </header>
+            <main class="admin-main">
+                <div class="admin-heading"><div><h1 id="adminPageTitle">Store overview</h1><p id="adminPageDescription">A clear view of your store's next steps.</p></div><span class="admin-access-badge">✓ Verified admin</span></div>
+                <p id="adminMessage" class="admin-feedback" role="status" hidden></p>
+                <div id="adminContent" aria-live="polite"></div>
+                <p id="adminUpdated" class="admin-updated"></p>
+            </main>
+        </div>
+    </div>
+    <dialog id="dialog">
+        <div class="dialog-head"><h2 id="dialogTitle"></h2><button class="close" aria-label="Close" data-page-action="close-dialog">×</button></div>
+        <div id="dialogContent"></div>
+    </dialog>
+</body>
+</html>
