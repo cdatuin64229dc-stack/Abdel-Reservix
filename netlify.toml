@@ -1,0 +1,17 @@
+[build]
+  # Copy only the public storefront files into the publish directory, keeping
+  # supabase/, legacy/, tests/, tools/ and docs off the live site.
+  command = "rm -rf public && mkdir -p public && cp Abdel.html admin.html public/ && cp -r assets public/"
+  publish = "public"
+
+# The storefront home page is Abdel.html.
+[[redirects]]
+  from = "/"
+  to = "/Abdel.html"
+  status = 200
+
+# Legacy inventory link keeps working (query string is preserved automatically).
+[[redirects]]
+  from = "/inventory.html"
+  to = "/Abdel.html"
+  status = 301
