@@ -1,146 +1,35 @@
-const items = [
-    { id: 1, name: "Bluetooth Speaker", category: "Audio", price: 850, icon: "🔊", description: "Portable audio for everyday listening.", available: true },
-    { id: 2, name: "Solar Light Bulb", category: "Lighting", price: 350, icon: "💡", description: "A lighting option for home and outdoor use.", available: true },
-    { id: 3, name: "Rechargeable Flashlight", category: "Lighting", price: 280, icon: "🔦", description: "Portable lighting for work and travel.", available: true },
-    { id: 4, name: "Phone Accessories", category: "Accessories", price: 150, icon: "🎧", description: "Explore accessories for your mobile phone.", available: true },
-    { id: 5, name: "Mobile Phone", category: "Phones", price: 4500, icon: "📱", description: "Stay connected with an everyday phone.", available: true },
-    { id: 6, name: "AM/FM Radio", category: "Audio", price: 650, icon: "📻", description: "Listen to music, local news, and updates.", available: true },
-    { id: 7, name: "Rechargeable Headlight", category: "Lighting", price: 320, icon: "🔦", description: "Hands-free lighting for outdoor tasks.", available: false },
-    { id: 8, name: "Diving Light", category: "Lighting", price: 780, icon: "🔦", description: "Explore lighting equipment for diving.", available: true }
+const photographedCatalog = [
+    {"id":1001,"name":"Glitter Case for iPhone 14 Pro","category":"Accessories","price":0.01,"description":"Purple case with a circular ring on the back.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1002,"name":"Glitter Case for iPhone 15 Pro","category":"Accessories","price":0.01,"description":"Smoke gray case with a circular ring on the back.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1003,"name":"Sun Star S-8882 Headlamp","category":"Lighting","price":450,"description":"Rechargeable 10W LED headlamp.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1004,"name":"Huastar LED Floodlight","category":"Lighting","price":500,"description":"Rectangular LED floodlight with a black frame.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1005,"name":"MSM-HK PC618 Rotating Plug Charger","category":"Accessories","price":250,"description":"Wall charger with a 90-degree rotating plug and 2.1A output.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1006,"name":"Battnet OY+ 20W Micro USB Charger","category":"Accessories","price":480,"description":"Wall charger for Micro USB devices.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1007,"name":"Battnet 25W USB-C Charger","category":"Accessories","price":500,"description":"Wall charger for USB-C devices.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1008,"name":"Alibaba Ali-L157 USB-C to Lightning Cable","category":"Accessories","price":180,"description":"1 m charging cable rated up to 27W on the packaging.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1009,"name":"Bavin CB-211 90° Gaming Cable","category":"Accessories","price":230,"description":"1 m data and charging cable with right-angle connectors.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1010,"name":"V-Power VP-H057 Stereo Earphones","category":"Audio","price":180,"description":"Half-in-ear wired earphones with an inline microphone.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1011,"name":"V-Power VP-H009 3.5 mm Earphones","category":"Audio","price":150,"description":"Wired earphones with a 3.5 mm plug and inline microphone.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1012,"name":"Brodu Compact Speaker","category":"Audio","price":0.01,"description":"Black speaker with a rounded cabinet and perforated grille.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1013,"name":"Brodu Tower Speaker","category":"Audio","price":0.01,"description":"Tall speaker with Bluetooth and microphone volume controls.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1014,"name":"High-Speed Handheld Fan","category":"Accessories","price":680,"description":"Portable fan with a speed display.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1015,"name":"Crowmstar HG-098UBT-B Solar Radio","category":"Audio","price":0.01,"description":"AM, FM and shortwave radio with USB and TF music playback.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1016,"name":"Infinix SMART 20 64 GB","category":"Phones","price":6999,"description":"Smartphone with a 6.78-inch 120 Hz display and a 5,200 mAh battery.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1017,"name":"EcoLum 19W Daylight LED Bulb","category":"Lighting","price":190,"description":"Non-dimmable daylight bulb with an E27 screw base.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1018,"name":"Sun Star S-2035 LED Flashlight","category":"Lighting","price":0.01,"description":"White flashlight with a 2W LED.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1019,"name":"Sun Star S-2039 LED Flashlight","category":"Lighting","price":150,"description":"Black and yellow flashlight with a textured grip.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1020,"name":"itel A100C S 64 GB","category":"Phones","price":5499,"description":"Smartphone with a 6.6-inch 90 Hz display and IR control.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1021,"name":"Redmi A7 Pro 128 GB","category":"Phones","price":9399,"description":"Smartphone with a 6.9-inch display and a 6,000 mAh battery.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1022,"name":"realme Note 80 128 GB","category":"Phones","price":0.01,"description":"Smartphone with 128 GB storage and ArmorShell protection.","stock":0,"remaining":0,"used":0,"available":false},
+    {"id":1023,"name":"TECNO SPARK Go 3 64 GB","category":"Phones","price":6999,"description":"Smartphone with 15W charging and infrared remote control.","stock":0,"remaining":0,"used":0,"available":false}
 ];
-items.push(...[
-    {
-        "id": 9,
-        "name": "USB Charging Cable",
-        "category": "Accessories",
-        "price": 120,
-        "icon": "🔌",
-        "description": "Charging cable for compatible devices. Confirm connector type with the store. Starter listing; price and stock need store confirmation.",
-        "available": false,
-        "stock": 0,
-        "remaining": 0,
-        "used": 0
-    },
-    {
-        "id": 10,
-        "name": "USB Wall Charger",
-        "category": "Accessories",
-        "price": 250,
-        "icon": "🔌",
-        "description": "Wall charger for compatible devices. Confirm output and compatibility with the store. Starter listing; price and stock need store confirmation.",
-        "available": false,
-        "stock": 0,
-        "remaining": 0,
-        "used": 0
-    },
-    {
-        "id": 11,
-        "name": "Wired Earphones",
-        "category": "Audio",
-        "price": 180,
-        "icon": "🎧",
-        "description": "Wired earphones for calls and music. Confirm connector compatibility before reserving. Starter listing; price and stock need store confirmation.",
-        "available": false,
-        "stock": 0,
-        "remaining": 0,
-        "used": 0
-    },
-    {
-        "id": 12,
-        "name": "Power Bank",
-        "category": "Accessories",
-        "price": 650,
-        "icon": "🔋",
-        "description": "Portable backup power for compatible devices. Confirm capacity and charging specifications. Starter listing; price and stock need store confirmation.",
-        "available": false,
-        "stock": 0,
-        "remaining": 0,
-        "used": 0
-    },
-    {
-        "id": 13,
-        "name": "Protective Phone Case",
-        "category": "Accessories",
-        "price": 150,
-        "icon": "📱",
-        "description": "Protective phone case. Confirm the model, size, and available colors with the store. Starter listing; price and stock need store confirmation.",
-        "available": false,
-        "stock": 0,
-        "remaining": 0,
-        "used": 0
-    },
-    {
-        "id": 14,
-        "name": "Tempered Glass Screen Protector",
-        "category": "Accessories",
-        "price": 100,
-        "icon": "📱",
-        "description": "Screen protection for compatible phones. Confirm phone model and fit with the store. Starter listing; price and stock need store confirmation.",
-        "available": false,
-        "stock": 0,
-        "remaining": 0,
-        "used": 0
-    },
-    {
-        "id": 16,
-        "name": "Wireless Earbuds",
-        "category": "Audio",
-        "price": 550,
-        "icon": "🎧",
-        "description": "Compact wireless earbuds with a charging case. Confirm features and compatibility in store. Starter listing; price and stock need store confirmation.",
-        "available": false,
-        "stock": 0,
-        "remaining": 0,
-        "used": 0
-    }
-]);
-items.push(...[
-    {
-        "id": 17,
-        "name": "USB-C Charging Cable",
-        "category": "Accessories",
-        "price": 150,
-        "icon": "🔌",
-        "description": "USB-A to USB-C cable for compatible devices. Confirm length and charging support with the store. Starter listing; price and stock need store confirmation.",
-        "available": false,
-        "stock": 0,
-        "remaining": 0,
-        "used": 0
-    },
-    {
-        "id": 18,
-        "name": "Spare USB Wall Charger",
-        "category": "Accessories",
-        "price": 280,
-        "icon": "🔌",
-        "description": "Spare USB wall charger for compatible charging cables. Confirm plug type and output with the store. Starter listing; price and stock need store confirmation.",
-        "available": false,
-        "stock": 0,
-        "remaining": 0,
-        "used": 0
-    },
-    {
-        "id": 19,
-        "name": "Clear Phone Case",
-        "category": "Accessories",
-        "price": 180,
-        "icon": "📱",
-        "description": "Clear protective phone case. Confirm your exact phone model and available sizes with the store. Starter listing; price and stock need store confirmation.",
-        "available": false,
-        "stock": 0,
-        "remaining": 0,
-        "used": 0
-    },
-    {
-        "id": 20,
-        "name": "Replacement Screen Protector",
-        "category": "Accessories",
-        "price": 120,
-        "icon": "📱",
-        "description": "Replacement glass screen protector for compatible phones. Confirm model and fit before purchase. Starter listing; price and stock need store confirmation.",
-        "available": false,
-        "stock": 0,
-        "remaining": 0,
-        "used": 0
-    }
-]);
+
+// The database requires positive prices. These entries start at its minimum until priced in inventory.
+const items = [];
+const unpricedCatalogIds = new Set([1001, 1002, 1012, 1013, 1015, 1018, 1022]);
+
+function catalogPrice(product) {
+    return Number(product.price) === 0.01 && unpricedCatalogIds.has(product.id)
+        ? 'Ask for price'
+        : peso(product.price);
+}

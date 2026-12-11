@@ -45,7 +45,7 @@
 
     function renderPhoto(photo) {
         return typeof photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(photo)
-            ? '<img src="' + photo + '" alt="Enquiry attachment" loading="lazy" style="display:block;max-width:100%;max-height:340px;object-fit:contain;border-radius:8px;margin-top:8px">'
+            ? '<img src="' + photo + '" alt="Inquiry attachment" loading="lazy" style="display:block;max-width:100%;max-height:340px;object-fit:contain;border-radius:8px;margin-top:8px">'
             : '';
     }
 
@@ -53,7 +53,7 @@
         const customer=audience==='admin'?q.name||'Customer':'You';
         const messages=Array.isArray(q.messages)?q.messages:q.reply?[{body:q.reply,sender_role:'owner',legacy:true}]:[];
         const bubble=(label,body,time,store=false,photo=null)=>`<div class="conversation-message ${store?'from-store':'from-customer'}"><div class="conversation-meta"><strong>${safe(label)}</strong><small>${safe(time)}</small></div><p>${safe(body)}</p>${renderPhoto(photo)}</div>`;
-        return '<div class="inquiry-conversation" aria-label="Enquiry conversation">'+bubble(customer,q.question,stamp(q.created_at),false,q.photo)+messages.map(m=>bubble(m.sender_role==='owner'?'Store':customer,m.body,m.legacy?'Previous store reply':stamp(m.created_at),m.sender_role==='owner',m.photo)).join('')+'</div>';
+        return '<div class="enquiry-conversation" aria-label="Inquiry conversation">'+bubble(customer,q.question,stamp(q.created_at),false,q.photo)+messages.map(m=>bubble(m.sender_role==='owner'?'Store':customer,m.body,m.legacy?'Previous store reply':stamp(m.created_at),m.sender_role==='owner',m.photo)).join('')+'</div>';
     }
     window.AbdelInquiryConversation={render,needsReply,photoPicker,photoData};
 })();

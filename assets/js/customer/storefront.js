@@ -1,15 +1,5 @@
 const productVariant = product => product?.variant_label || product?.sku_variant || '';
-const items = [
-            { id: 1, name: "Bluetooth Speaker", category: "Audio", price: 850, icon: "🔊", description: "Portable audio for everyday listening.", available: true },
-            { id: 2, name: "Solar Light Bulb", category: "Lighting", price: 350, icon: "💡", description: "A lighting option for home and outdoor use.", available: true },
-            { id: 3, name: "Rechargeable Flashlight", category: "Lighting", price: 280, icon: "🔦", description: "Portable lighting for work and travel.", available: true },
-            { id: 4, name: "Phone Accessories", category: "Accessories", price: 150, icon: "🎧", description: "Explore accessories for your mobile phone.", available: true },
-            { id: 5, name: "Mobile Phone", category: "Phones", price: 4500, icon: "📱", description: "Stay connected with an everyday phone.", available: true },
-            { id: 6, name: "AM/FM Radio", category: "Audio", price: 650, icon: "📻", description: "Listen to music, local news, and updates.", available: true },
-            { id: 7, name: "Rechargeable Headlight", category: "Lighting", price: 320, icon: "🔦", description: "Hands-free lighting for outdoor tasks.", available: false },
-            { id: 8, name: "Diving Light", category: "Lighting", price: 780, icon: "🔦", description: "Explore lighting equipment for diving.", available: true }
-        ];
-        items.push(...[{ "id": 22, "name": "USB Keyboard", "category": "Accessories", "price": 350, "icon": "⌨️", "description": "Wired USB keyboard for compatible computers. Confirm layout and compatibility in store. Sample price; confirm price and stock with the store.", "available": false, "stock": 0, "remaining": 0, "used": 0 }, { "id": 23, "name": "Adjustable Phone Stand", "category": "Accessories", "price": 120, "icon": "📱", "description": "Desk stand for compatible mobile phones. Confirm size and adjustment options in store. Sample price; confirm price and stock with the store.", "available": false, "stock": 0, "remaining": 0, "used": 0 }, { "id": 24, "name": "Portable Mini Fan", "category": "Accessories", "price": 280, "icon": "🌀", "description": "Compact fan for everyday use. Confirm power source and available models in store. Sample price; confirm price and stock with the store.", "available": false, "stock": 0, "remaining": 0, "used": 0 }]);
+items.push(...photographedCatalog.map(product => ({ ...product })));
         let selected = "All";
         const dialog = document.getElementById("dialog");
         const content = document.getElementById("dialogContent");
@@ -43,7 +33,7 @@ const items = [
 <div class="card-body">
 <span class="category">${p.category === "Lighting" ? "Lights" : p.category}</span>
 <h3>${escapeHTML(p.name)}</h3>${productVariant(p) ? '<p class="product-color">Color: ' + escapeHTML(productVariant(p)) + '</p>' : ''}<p class="product-description">${escapeHTML(p.description)}</p>
-<div class="price">${peso(p.price)}</div>
+<div class="price">${catalogPrice(p)}</div>
 <button onclick="details(${p.id})">View product ↗</button>
 </div></article>`).join("") || '<p class="empty">No matching products found.</p>';
             document.querySelectorAll(".filters button").forEach(b => {
@@ -71,7 +61,7 @@ const items = [
             const p = items.find(x => x.id === id);
             openDialog(p.name, `
 <p>${escapeHTML(p.description)}</p>
-<h3>${peso(p.price)}</h3>
+<h3>${catalogPrice(p)}</h3>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"><button ${p.available ? "" : "disabled"} data-reserve-product onclick="reserve(${id})">${p.available ? "Reserve this item" : "Currently unavailable"}</button>
 <button class="secondary" onclick="inquiry(${id})">Ask a question</button></div>
 <div class="image" style="border-radius:10px">${productVisual(p)}</div>

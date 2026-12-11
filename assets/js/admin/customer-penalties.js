@@ -23,7 +23,8 @@
         const feedback = node('p','Loading customers…');
         feedback.setAttribute('role','status');
         const results = node('div');
-        const detail = node('div');
+        const detail = node('section');
+        detail.className = 'customer-penalty-detail';
         results.className = 'admin-table-scroll';
         panel.append(node('h2','Customer Management'),search,feedback,results,detail);
         const settings = node('form');
@@ -109,8 +110,15 @@
                 if (status === 'Suspended') choices.push(['Reinstate customer','Reinstatement']);
                 for (const [label,action] of choices) actions.append(button(label,() => edit(label,action)));
                 const reservationList = node('ul');
-                for (const row of history.reservations) reservationList.append(node('li',
-                    [row.product,'Qty '+row.quantity,row.status,'Pickup '+row.pickup,row.id,row.reason].filter(Boolean).join(' · ')));
+                for (const row of history.reservations) {
+                    const entry = node('li');
+                    const reference = node('small','Ref ' + row.id);
+                    entry.append(node('strong',row.product),
+                        node('span',[row.status,'Qty ' + row.quantity,'Pickup ' + row.pickup].join(' · ')),
+                        reference);
+                    if (row.reason) entry.append(node('span',row.reason));
+                    reservationList.append(entry);
+                }
                 const events = node('ul');
                 for (const event of history.events) {
                     const item = node('li',[event.action,event.status,event.corrected ? 'Corrected' : '',
@@ -121,7 +129,7 @@
                     }
                     events.append(item);
                 }
-                detail.replaceChildren(node('h3',customer.name),node('p',customer.penalty.reason),actions,
+                detail.replaceChildren(node('h3',customer.name),...(customer.penalty.reason ? [node('p',customer.penalty.reason)] : []),actions,
                     node('h4','Reservation history'),reservationList.childElementCount ? reservationList : node('p','No reservations.'),
                     node('h4','Penalty audit trail'),events.childElementCount ? events : node('p','No penalty events.'));
             } catch (error) {

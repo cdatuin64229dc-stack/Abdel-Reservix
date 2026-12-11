@@ -154,7 +154,6 @@ function renderAdmin() {
             return holder.querySelector('img')?.src;
         }
     });
-    if (adminState.tab === 'reservations') window.renderReservationUsage?.(adminElement('adminContent'), adminState.reservations, row => adminProductName(row.item));
     if (adminState.tab === 'reservations') window.renderPickupCalendar?.(adminElement('adminContent'), adminState.reservations, adminProductName);
     renderAdminResults();
 }

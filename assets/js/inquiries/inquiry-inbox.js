@@ -52,7 +52,7 @@
             archive.setAttribute('aria-label','Conversations');
             for (const value of ['Active','Archived','All']) archive.append(node('option',value));
             const subjectInput = node('select');
-            subjectInput.setAttribute('aria-label','Enquiry subject');
+            subjectInput.setAttribute('aria-label','Inquiry subject');
             const form = node('form', null, 'inbox-composer');
             const input = node('textarea');
             input.rows = 1;
@@ -67,7 +67,7 @@
             const viewer = node('dialog', null, 'inbox-viewer');
             viewer.append(button('Close image', () => viewer.close()));
             const fullImage = node('img');
-            fullImage.alt = 'Enquiry attachment';
+            fullImage.alt = 'Inquiry attachment';
             viewer.append(fullImage);
             const fileInputs = [];
             let threads = [], states = [], products = [], selected = null, composing = false;
@@ -113,7 +113,7 @@
                     [participant(thread),thread.subject,threadMessages(thread).at(-1).body].join(' ').toLowerCase().includes(term)
                 ).sort((a,b) => Date.parse(b.last_activity_at || b.created_at) - Date.parse(a.last_activity_at || a.created_at));
                 listRows.replaceChildren();
-                if (!visible.length) listRows.append(node('p',term ? 'No matching conversations.' : 'No enquiries here yet.'));
+                if (!visible.length) listRows.append(node('p',term ? 'No matching conversations.' : 'No inquiries here yet.'));
                 for (const thread of visible) {
                     const latest = threadMessages(thread).at(-1);
                     const count = unread(thread);
@@ -175,7 +175,7 @@
                     if (!photoOnly(message)) bubble.append(node('div',message.body));
                     if (message.photo || message.attachment_path) {
                         const image = node('img');
-                        image.alt = 'Enquiry attachment';
+                        image.alt = 'Inquiry attachment';
                         const view = button('', async () => {
                             fullImage.removeAttribute('src');
                             await openImage(message,fullImage);
@@ -216,7 +216,7 @@
                 const name = thread ? participant(thread) : 'Abdel store';
                 const connected = thread && online(thread.id);
                 const title = node('div',null,'inbox-chat-name');
-                title.append(node('strong',name),node('small',thread ? (connected ? 'Online · ' : 'Offline · ') + thread.subject : 'New enquiry'));
+                title.append(node('strong',name),node('small',thread ? (connected ? 'Online · ' : 'Offline · ') + thread.subject : 'New inquiry'));
                 header.replaceChildren(button('←',back,'Back to conversations'),avatar(name,connected),title);
                 if (admin && thread) {
                     const options = button('⋯',() => { optionsOpen = !optionsOpen; drawHeader(); },'Conversation options');
@@ -463,7 +463,7 @@
             const tools = node('div', null, 'inbox-tools');
             tools.append(search);
             if (admin) tools.append(archive);
-            else tools.append(button('New enquiry', () => newThread()));
+            else tools.append(button('New inquiry', () => newThread()));
             search.oninput = archive.onchange = drawList;
             list.append(node('h2','Inquiry'),tools,listRows);
             form.append(attach('Take photo','📷',true),attach('Choose from gallery','▧',false),input,send);

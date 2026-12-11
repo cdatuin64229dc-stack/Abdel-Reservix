@@ -43,7 +43,10 @@ function reservationSubmittedAt(value) {
     async function refresh(){
         const state=await rpc('abdel_bootstrap');user=state.user;ready=true;
         if(inquiryDraftOwner!==user?.id){inquiryDrafts.clear();inquiryDraftOwner=user?.id||null;}
-        const previous=new Map(items.map(p=>[p.id,p]));items.splice(0,items.length,...(state.products||[]).filter(p=>!p.archived).map(p=>({...previous.get(p.id),...p,icon:previous.get(p.id)?.icon||(p.category==='Audio'?'🎧':p.category==='Lighting'?'💡':p.category==='Phones'?'📱':'🔌')})));
+        const catalog = state.products || [];
+        const awaitingCatalogUpdate = catalog.length > 0 && catalog.every(product => product.id <= 44);
+        const visibleProducts = awaitingCatalogUpdate ? photographedCatalog.map(product => ({ ...product })) : catalog;
+        items.splice(0, items.length, ...visibleProducts.filter(product => !product.archived));
         accountButton.textContent=user?'My account':'Sign in';
         let viewed = 0;
         if (user) {
