@@ -17,3 +17,6 @@ backups/
 # Supabase local temporary files
 supabase/.temp/
 supabase/.branches/
+
+# Netlify build output
+public/
