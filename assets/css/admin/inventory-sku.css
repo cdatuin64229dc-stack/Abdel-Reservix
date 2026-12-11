@@ -18,6 +18,8 @@
 .sku-table thead th { position: sticky; top: 0; z-index: 1; background: #eef4fc; white-space: nowrap; }
 .sku-table tbody tr:hover > * { background: #f4f8ff; }
 .sku-table tbody th { width: 95px; white-space: nowrap; }
+.sku-table .sku-availability-checkbox { width: 18px; height: 18px; margin: 0; vertical-align: middle; accent-color: #194a86; }
+.sku-table th label:has(.sku-availability-checkbox) { display: flex; align-items: center; gap: 8px; margin: 0; }
 .sku-table :is(th,td):is(:nth-child(5),:nth-child(6)) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sku-table th[data-sort] button { padding: 4px 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; }
 .sku-table th[data-sort] button::after { content: ' ↕'; color: #486483; }
