@@ -63,13 +63,18 @@
                     button.setAttribute('aria-current', 'date');
                     button.append(element('small', 'Today'));
                 }
-                if (approved) button.append(element('small', approved + ' approved'));
-                if (pending) button.append(element('small', pending + ' pending'));
+                for (const [count, status] of [[approved, 'approved'], [pending, 'pending']]) {
+                    if (!count) continue;
+                    const label = element('small', count + ' ', 'pickup-count');
+                    label.append(element('span', status), element('abbr', status[0].toUpperCase()));
+                    button.append(label);
+                }
                 button.onclick = () => { selected = key; render(true); };
                 grid.append(button);
                 if (key === selected) activeButton = button;
             }
 
+            grid.append(element('span', 'A = Approved · P = Pending', 'pickup-count-key'));
             const details = element('div', undefined, 'pickup-calendar-details');
             const selectedRows = byDate.get(selected) || [];
             details.append(element('h3', fullDate.format(new Date(selected + 'T00:00:00Z'))));

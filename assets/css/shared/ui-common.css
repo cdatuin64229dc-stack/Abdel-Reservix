@@ -1,0 +1,196 @@
+/* Shared sizing and interaction rules for both blue interfaces. */
+:root {
+    --ui-font: "Segoe UI", system-ui, sans-serif;
+    --ui-radius: 10px;
+    --ui-gap: clamp(14px, 1.6vw, 24px);
+    --ui-border: 1px solid var(--theme-line);
+    --ui-soft: #d3e2f6;
+    --ui-focus: #9ad0ff;
+}
+body { font-family: var(--ui-font); line-height: 1.45; }
+body :where(h1,h2,h3) { line-height: 1.18; text-wrap: balance; }
+body p { line-height: 1.55; }
+body :where(button, .button, input, select, textarea) { border-radius: var(--ui-radius); }
+body :is(button, .button) {
+    line-height: 1.3;
+    font-weight: 600;
+    transition: background-color .14s, border-color .14s, box-shadow .14s;
+}
+body :where(button,.button):not(.dialog-corner-close,.inbox-delete,.inbox-photo-button) { min-height: 44px; }
+body :is(button,.button):hover { filter: none; }
+body :is(button,.button):enabled:active, body .button:active { box-shadow: inset 0 0 0 2px var(--theme-line); }
+body button:disabled { opacity: 1; cursor: not-allowed; }
+body :is(button,.button)[aria-busy=true] { cursor: progress; }
+body :is(button, .button).secondary:not(:disabled,[aria-pressed=true],.active) {
+    background: var(--theme-panel);
+    border: 1px solid #9abbe1;
+    color: var(--theme-text);
+}
+@media (hover:hover) {
+    body :is(button:enabled,.button):hover { background-color: #eaf2ff; color: var(--theme-page); }
+    body :is(button,.button).secondary:not(:disabled,[aria-pressed=true]):hover { background: #245b96; }
+}
+body :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea) {
+    min-height: 44px;
+    min-width: 0;
+    max-width: 100%;
+    border-radius: 8px;
+    border-color: #7397c2;
+    line-height: 1.4;
+    padding-block: 10px;
+}
+body :is(input,textarea)::placeholder { color: var(--ui-soft); }
+body :is(input,select,textarea):focus { border-color: var(--ui-focus); }
+body :is(label, .admin-gate label) { font-weight: 600; font-size: .9rem; }
+body label > :where(input:not([type=checkbox]),select,textarea) { margin-top: 6px; }
+body :is(input,select,textarea) { font-weight: 400; }
+body :is(.password-toggle,.auth-password button) { margin: 0; min-height: 40px; width: 42px; height: 40px; }
+body :is(.auth-password,.password-field) input { min-height: 48px; padding-right: 54px; }
+body .auth-code { font-variant-numeric: tabular-nums; letter-spacing: .18em; }
+body .auth-error, body .admin-feedback, body .auth-status {
+    font-size: .94rem;
+    padding: 12px 15px;
+    overflow-wrap: anywhere;
+}
+body .info { color: var(--theme-panel); font-size: .875rem; }
+body :is(.empty,.admin-empty) { padding: clamp(22px,4vw,42px) 16px; font-size: 1rem; }
+body :is(.empty,.admin-empty p) { color: var(--ui-soft); }
+body :is(.admin-navigation,.customer-nav,.nav-notifications) svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    flex: none;
+}
+body :is(.admin-navigation,.customer-nav) button > span:first-child { width: 20px; flex: none; }
+body :is(.customer-nav,.admin-navigation) button:not(.active,[aria-current=page]) {
+    background: transparent;
+    color: var(--theme-text);
+    border: 1px solid transparent;
+}
+body :is(.customer-nav,.admin-navigation) button:not(.active,[aria-current=page]):hover {
+    background: var(--theme-raised);
+    border-color: var(--theme-line);
+}
+body :is(.customer-nav,.admin-navigation) button:is(.active,[aria-current=page]):not(:disabled) {
+    box-shadow: none;
+    border: 1px solid #9ad0ff;
+    font-weight: 700;
+}
+body :is(.customer-nav,.admin-navigation) button {
+    padding: 11px 12px;
+    gap: 11px;
+    font-size: .94rem;
+    font-weight: 500;
+}
+body :is(.sidebar-label,.customer-menu-heading,.admin-eyebrow,.eyebrow) {
+    font-size: .73rem;
+    letter-spacing: .13em;
+    font-weight: 650;
+    color: var(--ui-soft);
+}
+
+/* Keep the close control in view, including short or zoomed windows. */
+body dialog[open]:not(.inbox-viewer) {
+    --pad: clamp(16px,3vw,26px);
+    padding: 0 var(--pad) var(--pad);
+    max-width: calc(100% - 24px);
+    max-height: min(92dvh, 960px);
+    border: var(--ui-border);
+    border-radius: 16px;
+    scroll-padding-block-start: 84px;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+}
+body:has(dialog[open]) { overflow: hidden; }
+body dialog[open] > :is(.dialog-head,.sku-dialog-header,.management-dialog-header) {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    align-items: center;
+    padding: 12px 0;
+    margin: 0 0 16px;
+    border-bottom: var(--ui-border);
+}
+body dialog[open] :is(.dialog-head,.sku-dialog-header,.management-dialog-header) h2 {
+    font-size: clamp(1.22rem,2vw,1.48rem);
+    letter-spacing: -.025em;
+    margin: 0;
+}
+body dialog[open]:not(.inbox-viewer) button.dialog-corner-close {
+    position: static;
+    flex: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    font-weight: 400;
+}
+body dialog[open] button.dialog-corner-close:hover { background: var(--theme-raised); }
+body dialog :where(p,button) { font-size: .95rem; }
+#dialogContent > :first-child { margin-top: 0; }
+#dialogContent > :last-child { margin-bottom: 0; }
+body dialog form button[type=submit] { min-height: 46px; }
+body dialog :where(form,fieldset,section,div) { min-width: 0; }
+body .auth-text, body.admin-page .admin-gate .account-text-button {
+    background: transparent;
+    color: #fff;
+    padding-inline: 4px;
+    text-underline-offset: 4px;
+}
+body.admin-page .admin-gate .account-text-button:hover { background: var(--theme-raised); color: #fff; }
+body :is(.auth-tabs,.auth-actions) { gap: 10px; }
+body .auth-tabs button { padding: 10px 8px; }
+body #dialogContent:has(#storeName) .auth-tabs button:first-child,
+body #dialogContent:has(#storeAuthForm):not(:has(#storeName)) .auth-tabs button:last-child {
+    background: var(--theme-panel);
+    color: #fff;
+    border: var(--ui-border);
+}
+body #dialogContent:has(#storeName) .auth-tabs button:last-child { background: #fff; color: var(--theme-panel); }
+body :is(#storeCodeForm,#storeAuthForm) + button { margin-top: 10px; }
+
+/* Shared inquiry list and conversation window. */
+body .inbox { border-radius: 12px; overflow-wrap: anywhere; }
+body .inbox-list { padding: 14px; }
+body .inbox-list h2 { font-size: 1.15rem; }
+body .inbox-tools { gap: 8px; margin-bottom: 10px; }
+body .inbox-tools button { flex: 1; font-size: .9rem; padding: 10px; }
+body .inbox .inbox-row { gap: 9px; padding: 12px 10px; background: var(--theme-panel); border: var(--ui-border); color: #fff; }
+body .inbox .inbox-row:is(.is-unread,:hover) { background: var(--theme-raised); color: #fff; }
+body .inbox .inbox-row.is-unread { border-inline-start: 4px solid var(--ui-focus); }
+body .inbox-row-copy { font-size: .92rem; }
+body .inbox :is(.inbox-subject,.inbox-row-meta,.inbox-time,.inbox-receipt) { color: var(--ui-soft); font-size: .8rem; }
+body .inbox-row-meta { max-width: 36%; }
+body .inbox-chat { border-color: var(--theme-line); height: min(66dvh,680px); min-height: 330px; }
+body .inbox-header { border-color: var(--theme-line); padding: 10px 12px; gap: 8px; }
+body .inbox-header button { min-width: 44px; }
+body .inbox-options { max-width: calc(100% - 20px); }
+body .inbox-chat > select { width: calc(100% - 24px); margin: 10px 12px; }
+body .inbox-messages { background: var(--theme-page); padding: clamp(12px,2vw,20px); gap: 7px; }
+body .inbox-messages > * { flex-shrink: 0; }
+body .inbox-bubble { line-height: 1.48; font-size: .97rem; max-width: min(86%,48ch); }
+body .inbox-bubble.is-sent { border-bottom-right-radius: 4px; }
+body .inbox-bubble.is-received { border-bottom-left-radius: 4px; }
+body .inbox-photo-button { max-width: 100%; }
+body .inbox .inbox-composer { gap: 6px; padding: 10px; border-top: var(--ui-border); }
+body .inbox .inbox-composer :is(.inbox-attach,.inbox-send) { width: 44px; height: 44px; }
+body .inbox-composer textarea { font-size: 1rem; }
+body .inbox .inbox-feedback { font-size: .9rem; padding: 8px 12px; }
+body .conversation-message :is(p,small), body .enquiry-photo-picker label { color: var(--theme-panel); }
+body .conversation-message img { max-width: 100%; }
+@media(max-width: 520px) {
+    body .inbox-list { padding: 10px; }
+    body .inbox .inbox-composer { gap: 4px; padding: 8px 5px; }
+    body .inbox-header { padding: 8px; }
+    body .inbox .inbox-composer :is(.inbox-attach,.inbox-send) { width: 40px; }
+    body .inbox .inbox-composer textarea { padding-inline: 7px; }
+    body :is(input, select, textarea):not(.auth-code) { font-size: 1rem; }
+}
+body :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible,
+body .inbox-attach:focus-within {
+    outline: 3px solid var(--ui-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--theme-page);
+}
+@media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior: auto; }
+    body :is(button,.button,a,.card) { transition: none; }
+}

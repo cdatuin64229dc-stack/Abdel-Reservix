@@ -21,6 +21,8 @@
     <script defer src="assets/js/shared/page-actions.js"></script>
     <script defer src="assets/js/shared/dialog-close.js"></script>
     <link rel="stylesheet" href="assets/css/shared/blue-theme.css">
+    <link rel="stylesheet" href="assets/css/shared/ui-common.css">
+    <link rel="stylesheet" href="assets/css/customer/ui-customer.css">
 </head>
 
 <body>
@@ -37,7 +39,7 @@
                 <button type="button" data-page-action="ask-question">Inquiry</button>
                 <button data-page-action="my-reservations">My reservations <span id="count"></span></button>
                 <button id="storeAccountButton" type="button">Sign in</button>
-                <button type="button" class="nav-notifications" data-page-action="notifications" aria-label="Notifications" title="Notifications"><span aria-hidden="true">&#128276;&#xfe0e;</span><small id="customerNotificationCount" aria-label="0 unread notifications"></small></button>
+                <button type="button" class="nav-notifications" data-page-action="notifications" aria-label="Notifications" title="Notifications"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4l-2 4ZM10 20q2 3 4 0M12 2v1"/></svg></span><small id="customerNotificationCount" aria-label="0 unread notifications"></small></button>
             </div>
         </nav>
     </header>
@@ -50,12 +52,12 @@
                 <span class="customer-menu-heading">YOUR STORE</span>
                 <nav class="customer-nav" aria-label="Customer categories">
                     <button type="button" class="active" data-category="All" aria-current="page"><span
-                            aria-hidden="true">▦</span> All products</button>
-                    <button type="button" data-category="Phones"><span aria-hidden="true">▯</span> Phones</button>
-                    <button type="button" data-category="Accessories"><span aria-hidden="true">◇</span>
+                            aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span> All products</button>
+                    <button type="button" data-category="Phones"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10q1.5 0 1.5 2v16q0 2-1.5 2H7q-1.5 0-1.5-2V4Q5.5 2 7 2ZM10 5h4m-3 14h2"/></svg></span> Phones</button>
+                    <button type="button" data-category="Accessories"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v5m6-5v5M5 7h12v3a6 6 0 0 1-12 0V7Zm6 9v2a3.5 3.5 0 0 0 7 0v-2"/></svg></span>
                         Accessories</button>
-                    <button type="button" data-category="Audio"><span aria-hidden="true">♫</span> Audio</button>
-                    <button type="button" data-category="Lighting"><span aria-hidden="true">☼</span> Lights</button>
+                    <button type="button" data-category="Audio"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2M3 13h4v8H5q-2 0-2-2zM21 13h-4v8h2q2 0 2-2z"/></svg></span> Audio</button>
+                    <button type="button" data-category="Lighting"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 20h4m-3 2h2"/></svg></span> Lights</button>
                 </nav>
             </div>
         </aside>
@@ -232,7 +234,7 @@
         </div>
     </div>
 
-    <dialog id="dialog">
+    <dialog id="dialog" aria-labelledby="dialogTitle">
         <div class="dialog-head">
             <h2 id="dialogTitle"></h2>
             <button class="close" aria-label="Close" data-page-action="close-dialog">x</button>

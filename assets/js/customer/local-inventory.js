@@ -25,7 +25,9 @@
             document.querySelectorAll('#products .card').forEach(card => {
                 const id = Number(card.querySelector('button').getAttribute('onclick').match(/\d+/)[0]);
                 const p = items.find(p => p.id === id);
-                card.querySelector('.badge').textContent = p.available && remaining(id) ? `${remaining(id)} available` : 'Unavailable';
+                const available = p.available && remaining(id);
+                card.classList.toggle('is-unavailable', !available);
+                card.querySelector('.badge').textContent = available ? `${remaining(id)} available` : 'Unavailable';
             });
         };
         const baseDetails = details;

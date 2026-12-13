@@ -171,6 +171,6 @@ ${admin ? `<form onsubmit="reply(event,${r.id})">
             if (save("abdelQuestions", rows)) showInquiries(true);
         }
         document.getElementById("filters").innerHTML = ["All", "Phones", "Accessories", "Audio", "Lighting"].map(c => `<button onclick="selected=this.dataset.category;render()" data-category="${c}">${c === "Lighting" ? "Lights" : c}</button>`).join("");
-        document.getElementById("search").addEventListener("input", render);
+        document.getElementById("search").addEventListener("input", () => render());
         render();
         count();
