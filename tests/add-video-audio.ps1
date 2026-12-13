@@ -60,6 +60,7 @@ try{
   foreach($cue in $cues){
     $path=Join-Path $build ('segment-'+$cue.At+'.wav')
     $fits=$false
+    # Short, conversational lines allow a relaxed delivery without rushing.
     foreach($rate in 0..1){
       $speaker.Rate=$rate
       $speaker.SetOutputToWaveFile($path,$format)
@@ -68,6 +69,8 @@ try{
       $speaker.SpeakSsml($ssml)
       $speaker.SetOutputToNull()
       $pcm=Read-Pcm $path
+      # SAPI adds a long silent tail. Keep a natural pause without speeding up
+      # the words just to squeeze that artificial silence into a short scene.
       $last=$pcm.Length-2
       while($last -ge 0 -and [math]::Abs([int][BitConverter]::ToInt16($pcm,$last)) -lt 24){$last-=2}
       if($last -lt 0){throw 'The narration segment is silent.'}
@@ -104,6 +107,7 @@ $originalHash=& $ffmpeg -v error -i $original -map 0:v:0 -c copy -f hash -hash s
 if($LASTEXITCODE -ne 0){throw 'Original video integrity check failed.'}
 $newHash=& $ffmpeg -v error -i $narrated -map 0:v:0 -c copy -f hash -hash sha256 -
 if($LASTEXITCODE -ne 0 -or $originalHash -cne $newHash){throw 'The video frames changed during the audio merge.'}
+# Read the latest HTML before editing, preserving any unrelated IDE changes.
 $html=[System.IO.File]::ReadAllText($htmlPath)
 $captions='WEBVTT'+[Environment]::NewLine+[Environment]::NewLine
 $cueIndex=0

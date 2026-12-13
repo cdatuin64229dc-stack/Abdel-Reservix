@@ -1,3 +1,4 @@
+// Dependency-free local server for this static frontend. PHP/XAMPP is not needed.
 import http from 'node:http';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
@@ -5,16 +6,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = fileURLToPath(new URL('../', import.meta.url));
-const types = { '.webp': 'image/webp', '.jpeg': 'image/jpeg', '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webm': 'video/webm', '.vtt': 'text/vtt; charset=utf-8' };
+const types = { '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpeg': 'image/jpeg', '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webm': 'video/webm', '.vtt': 'text/vtt; charset=utf-8' };
 export function createStoreServer() {
     return http.createServer(async (request, response) => {
         try {
             if (!['GET', 'HEAD'].includes(request.method)) { response.writeHead(405).end(); return; }
             let pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-            if (pathname === '/' || pathname === '/inventory.html') pathname = '/Abdel.html';
+            if (pathname === '/') pathname = '/Abdel.html';
             const filename = path.resolve(root, '.' + pathname);
             const inAssets = filename.startsWith(path.join(root, 'assets') + path.sep);
-            if (!(['Abdel.html', 'admin.html'].some(page => filename === path.join(root, page)) || inAssets) || !types[path.extname(filename)]) { response.writeHead(404).end(); return; }
+            if (!(['Abdel.html', 'inventory.html', 'inventory-original.html', 'admin.html'].some(page => filename === path.join(root, page)) || inAssets) || !types[path.extname(filename)]) { response.writeHead(404).end(); return; }
             const info = await stat(filename);
             if (!info.isFile()) { response.writeHead(404).end(); return; }
             const headers = { 'Content-Type': types[path.extname(filename)], 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Accept-Ranges': 'bytes' };
@@ -35,5 +36,5 @@ export function createStoreServer() {
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const port = Number(process.env.PORT || 5500);
-    createStoreServer().listen(port, '127.0.0.1', () => console.log('Open http://127.0.0.1:' + port + '/inventory.html'));
+    createStoreServer().listen(port, '127.0.0.1', () => console.log('Open http://127.0.0.1:' + port + '/Abdel.html'));
 }

@@ -39,6 +39,7 @@ Remaining:
   The app now verifies recovery codes before showing the new-password form.
   Live recovery delivery, expiry, wrong token type, and one-time use require
   real-provider checks; automated client/browser tests use mocked Auth responses.
+
 - Confirm Auth Site URL/redirect settings for the actual local or hosted URL.
 - Verify real email delivery and configure custom SMTP in the Supabase Dashboard
   when needed. The connected database tools do not expose Auth/SMTP configuration.

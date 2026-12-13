@@ -1,0 +1,36 @@
+import {readFile} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+const {PGlite}=await import(pathToFileURL(process.env.PGLITE_MODULE).href);
+const db=new PGlite();let checks=0;
+const ids={owner:'00000000-0000-4000-8000-000000000001',alice:'00000000-0000-4000-8000-000000000002',bob:'00000000-0000-4000-8000-000000000003',pending:'00000000-0000-4000-8000-000000000004'};
+const check=(value,label)=>{if(!value)throw Error(label);checks++;};
+const one=async(sql,args=[])=>Object.values((await db.query(sql,args)).rows[0])[0];
+async function as(name){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[ids[name]||'']);await db.exec('set role '+(name?'authenticated':'anon'));}
+async function denied(sql,args=[],pattern=/permission denied|FORBIDDEN|AUTH_REQUIRED/){try{await db.query(sql,args);}catch(e){check(pattern.test(e.message),e.message);return;}throw Error('Unexpectedly allowed '+sql);}
+const product=(name,stock=0)=>({name,category:'Accessories',description:'Test listing',price:100,stock,available:true,low_stock_threshold:3,image_path:''});
+try{
+ await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb not null default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;
+ create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security;grant usage on schema storage to anon,authenticated;grant select,insert,delete on storage.objects to anon,authenticated;create function storage.foldername(text) returns text[] language sql immutable as $$select string_to_array($1,'/')$$;`);
+ await db.exec(await readFile(new URL('../supabase/migrations/001_abdel.sql',import.meta.url),'utf8'));
+ for(const [name,id] of Object.entries(ids))await db.query('insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values($1,$2,$3,$4)',[id,name+'@example.test',name==='pending'?null:new Date().toISOString(),JSON.stringify({name:name+' Customer',phone:'09000000000'})]);
+ await db.query("update public.abdel_profiles set role='owner' where id=$1",[ids.owner]);
+ await db.exec(await readFile(new URL('../supabase/migrations/20261120150230_admin_features.sql',import.meta.url),'utf8'));
+ await as('alice');await db.query("select public.abdel_create_inquiry('Bluetooth Speaker','Is it available?')");const q=(await one('select public.abdel_inquiries(false)'))[0];
+ await as('owner');await db.query('select public.abdel_reply($1,$2)',[q.id,'Yes, it is available.']);const beforeAlerts=(await one('select public.abdel_notifications(true)')).length;
+ await db.exec('reset role');await db.exec(await readFile(new URL('../supabase/migrations/20261120155508_enquiry_conversations.sql',import.meta.url),'utf8'));
+ await as('owner');check((await one('select public.abdel_notifications(true)')).length===beforeAlerts,'Backfill does not send new alerts');
+ await as('alice');let thread=(await one('select public.abdel_inquiries(false)'))[0];check(thread.messages.length===1&&thread.messages[0].legacy&&thread.messages[0].body==='Yes, it is available.','Existing store reply preserved');check(!thread.needs_reply,'Legacy answer status preserved');
+ await db.query('select public.abdel_customer_reply($1,$2)',[q.id,'Can I collect it tomorrow?']);thread=(await one('select public.abdel_inquiries(false)'))[0];check(thread.messages.length===2&&thread.messages[1].sender_role==='customer'&&thread.needs_reply,'Customer follow-up appended and needs reply');check(thread.reply==='Yes, it is available.','Customer reply does not overwrite store reply');
+ await denied('select public.abdel_reply($1,$2)',[q.id,'Fake store message']);await denied("insert into public.abdel_inquiry_messages(inquiry_id,sender_role,body) values($1,'owner','Fake')",[q.id]);await denied("update public.abdel_inquiry_messages set body='Changed'");await denied('select abdel_private.post_inquiry_message($1,$2,true)',[q.id,'Bypass']);
+ await denied('select public.abdel_customer_reply($1,$2)',[q.id,' '],/VALIDATION/);await denied('select public.abdel_customer_reply($1,$2)',[q.id,'x'.repeat(1001)],/VALIDATION/);await denied('select public.abdel_customer_reply($1,$2)',['not-a-thread','Hello'],/NOT_FOUND/);
+ await as('bob');check((await db.query('select * from public.abdel_inquiry_messages')).rows.length===0,'Unrelated customer cannot read messages');check((await one('select public.abdel_inquiries(false)')).length===0,'Unrelated customer cannot list another thread');await denied('select public.abdel_customer_reply($1,$2)',[q.id,'Other customer'],/NOT_FOUND/);
+ await db.query("select public.abdel_create_inquiry('Solar Light Bulb','What is the price?')");const other=(await one('select public.abdel_inquiries(false)'))[0];await as('alice');await denied('select public.abdel_customer_reply($1,$2)',[other.id,'Not mine'],/NOT_FOUND/);
+ await as('pending');await denied('select public.abdel_customer_reply($1,$2)',[q.id,'Unregistered'],/EMAIL_UNVERIFIED/);
+ await as(null);await denied('select public.abdel_customer_reply($1,$2)',[q.id,'Anonymous']);await denied('select * from public.abdel_inquiry_messages');
+ await as('owner');check((await one('select public.abdel_notifications(false)')).some(n=>n.title==='Customer replied to an enquiry'),'Customer follow-up alerts owner');check((await one('select public.abdel_inquiries(true)')).length===2,'Admin can read all threads');await denied('select public.abdel_customer_reply($1,$2)',[q.id,'Impersonate customer'],/NOT_FOUND/);
+ await db.query('select public.abdel_reply($1,$2)',[q.id,'Yes, tomorrow is fine.']);await db.query('select public.abdel_reply($1,$2)',[q.id,'Yes, tomorrow is fine.']);
+ await as('alice');thread=(await one('select public.abdel_inquiries(false)'))[0];check(thread.messages.length===4&&!thread.needs_reply,'Store replies append and resolve follow-up status');check(thread.messages[0].body==='Yes, it is available.'&&thread.messages[1].body==='Can I collect it tomorrow?','Conversation history remains intact');check(thread.messages.every((m,index,rows)=>index===0||Number(m.id)>Number(rows[index-1].id)),'Messages ordered reliably');check((await one('select public.abdel_notifications(false)')).filter(n=>n.title==='Reply to your enquiry').length===3,'Each new store message creates one customer alert');
+ for(let i=1;i<30;i++)await db.query('select public.abdel_customer_reply($1,$2)',[q.id,'Follow-up '+i]);await denied('select public.abdel_customer_reply($1,$2)',[q.id,'Over the limit'],/RATE_LIMIT/);
+ check((await one('select public.abdel_inquiries(false)'))[0].messages.length===33,'Rate-limited attempts do not add messages');
+ console.log('Passed '+checks+' enquiry conversation database checks. Isolated PostgreSQL only.');
+}finally{await db.close();}

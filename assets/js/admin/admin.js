@@ -7,11 +7,9 @@ function reservationSubmittedAt(value) {
 }
 const adminState = { tab: 'overview', reservations: [], inquiries: [], userId: null, search: '', filter: 'All', loading: false };
 const adminTabs = {
-    customers: ['Customer Management', 'Review reservation activity and customer penalties.'],
     overview: ['Store overview', 'A clear view of your store’s next steps.'],
     reservations: ['Reservations', 'Review requests, confirm pickups, and keep customers updated.'],
     inventory: ['Inventory', 'Manage stock, prices, and availability across your catalog.'],
-    reports: ['Reports', 'Review reservation activity and current inventory.'],
     inquiries: ['Customer inquiries', 'Answer questions and help customers choose with confidence.']
 };
 const adminElement = id => document.getElementById(id);
@@ -23,16 +21,13 @@ const adminDate = value => {
 };
 const adminEmpty = (title, description) => `<div class="admin-empty"><strong>${escapeHTML(title)}</strong><p>${escapeHTML(description)}</p></div>`;
 const adminStatus = value => `<span class="admin-status ${['Pending', 'Approved', 'Rejected', 'Cancelled', 'Collected'].includes(value) ? value.toLowerCase() : ''}">${escapeHTML(value)}</span>`;
-const adminProductName = id => items.find(product => Number(product.id) === Number(id))?.name
-    || adminState.reservations.find(row => Number(row.item) === Number(id) && row.productName)?.productName
-    || 'Unknown product';
+const adminProductName = id => items.find(p => p.id === id)?.name || 'Unknown product';
 
 function adminGate(message = '') {
     if (dialog.open) dialog.close();
     adminState.reservations = [];
     adminState.inquiries = [];
     adminState.userId = null;
-    window.AbdelInquiryInbox?.close(adminElement('adminContent'));
     adminElement('adminContent').replaceChildren();
     adminElement('adminUserName').textContent = '';
     adminElement('adminShell').hidden = true;
@@ -85,12 +80,7 @@ async function loadAdminDashboard() {
 
 function adminReservationTable(rows, compact = false) {
     if (!rows.length) return adminEmpty('No reservations here', 'New customer requests will appear here when they arrive.');
-    return `<div class="admin-table-scroll"><table class="admin-table"><thead><tr><th>Reservation</th><th>Customer</th><th>Pickup</th>${compact ? '' : '<th>Total</th><th>Status</th>'}<th>Actions</th></tr></thead><tbody>${rows.map(row => `<tr><td><strong>${escapeHTML(adminProductName(row.item))}</strong><small>${escapeHTML(row.quantity)} unit${row.quantity === 1 ? '' : 's'}</small><small class="admin-reference" title="${escapeHTML(row.id)}">Ref ${escapeHTML(items.find(product => Number(product.id) === Number(row.item))?.sku || adminProductName(row.item))} | ${escapeHTML(String(row.id).slice(-8))}</small><small>Submitted: ${escapeHTML(reservationSubmittedAt(row.created_at))}</small></td><td class="admin-customer"><strong>${escapeHTML(row.customer)}</strong><small>${escapeHTML(row.email)}</small><small>Phone: ${escapeHTML(row.phone || 'Unavailable')}</small></td><td>${escapeHTML(adminDate(row.pickup))}${row.cancellation_reason ? "<small>Cancellation reason: " + escapeHTML(row.cancellation_reason) + "</small>" : ""}${["Pending", "Approved"].includes(row.status) && row.pickup ? "<small>Auto-cancels the next day if uncollected</small>" : ""}</td>${compact ? '' : `<td>${peso(row.unitPrice * row.quantity)}</td><td>${adminStatus(row.status)}</td>`}<td><div class="table-actions">${row.status === 'Pending' ? `<button data-reservation-id="${escapeHTML(row.id)}" data-next-status="Approved">Approve</button><button class="secondary" data-reservation-id="${escapeHTML(row.id)}" data-next-status="Rejected">Reject</button>` : ''}${row.status === 'Approved' ? `<button data-reservation-id="${escapeHTML(row.id)}" data-next-status="Collected">Mark as picked up</button>` : ''}${!compact && ['Pending', 'Approved'].includes(row.status) ? `<button class="secondary" data-reservation-id="${escapeHTML(row.id)}" data-next-status="Cancelled">Cancel</button>` : ''}${!['Pending', 'Approved'].includes(row.status) ? '<small>Complete</small>' : ''}</div></td></tr>`).join('')}</tbody></table></div>`;
-}
-
-function adminProductThumbnail(product, size) {
-    const image = productImageUrl(product);
-    return image ? `<img src="${escapeHTML(image)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">` : '';
+    return `<div class="admin-table-scroll"><table class="admin-table"><thead><tr><th>Reservation</th><th>Customer</th><th>Pickup</th>${compact ? '' : '<th>Total</th><th>Status</th>'}<th>Actions</th></tr></thead><tbody>${rows.map(row => `<tr><td><strong>${escapeHTML(adminProductName(row.item))}</strong><small>${escapeHTML(row.quantity)} unit${row.quantity === 1 ? '' : 's'}</small><small class="admin-reference" title="${escapeHTML(row.id)}">Ref ${escapeHTML(items.find(product => Number(product.id) === Number(row.item))?.sku || adminProductName(row.item))} | ${escapeHTML(String(row.id).slice(-8))}</small><small>Submitted: ${escapeHTML(reservationSubmittedAt(row.created_at))}</small></td><td class="admin-customer"><strong>${escapeHTML(row.customer)}</strong><small>${escapeHTML(row.email)}</small><small>Phone: ${escapeHTML(row.phone || 'Unavailable')}</small></td><td>${escapeHTML(adminDate(row.pickup))}</td>${compact ? '' : `<td>${peso(row.unitPrice * row.quantity)}</td><td>${adminStatus(row.status)}</td>`}<td><div class="table-actions">${row.status === 'Pending' ? `<button data-reservation-id="${escapeHTML(row.id)}" data-next-status="Approved">Approve</button><button class="secondary" data-reservation-id="${escapeHTML(row.id)}" data-next-status="Rejected">Reject</button>` : ''}${row.status === 'Approved' ? `<button data-reservation-id="${escapeHTML(row.id)}" data-next-status="Collected">Mark collected</button>` : ''}${!compact && ['Pending', 'Approved'].includes(row.status) ? `<button class="secondary" data-reservation-id="${escapeHTML(row.id)}" data-next-status="Cancelled">Cancel</button>` : ''}${!['Pending', 'Approved'].includes(row.status) ? '<small>Complete</small>' : ''}</div></td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function adminOverview() {
@@ -100,11 +90,15 @@ function adminOverview() {
     const units = items.reduce((sum, product) => sum + (product.available ? product.remaining : 0), 0);
     const attention = items.filter(product => !product.available || product.remaining <= 3);
     const stats = [['Pending requests', pending.length, 'Waiting for your review'], ['Ready for pickup', approved.length, 'Approved reservations'], ['Available units', units, 'Across products accepting reservations'], ['Unanswered inquiries', unanswered.length, 'Customers waiting for a reply']];
-    return `<div class="admin-stats">${stats.map(([label, value, description]) => `<article class="admin-stat"><span class="admin-stat-label">${label}</span><strong>${value}</strong><small>${description}</small></article>`).join('')}</div><div class="admin-panels"><section class="admin-panel"><div class="admin-panel-heading"><div><h2>Requests to review</h2><p>Approve a request to confirm the reservation.</p></div><button class="secondary" data-open-tab="reservations">View all</button></div>${adminReservationTable(pending.slice(0, 5), true)}</section><section class="admin-panel"><div class="admin-panel-heading"><div><h2>Ready for pickup</h2><p>Mark the reservation as picked up once the customer collects the item.</p></div><button class="secondary" data-open-tab="reservations">View all</button></div>${adminReservationTable(approved.slice(0, 5), true)}</section><section class="admin-panel"><div class="admin-panel-heading"><div><h2>Stock attention</h2><p>Low stock or reservations switched off.</p></div><button class="secondary" data-open-tab="inventory">Manage</button></div>${attention.length ? attention.map(product => `<div class="admin-stock-row">${adminProductThumbnail(product, 44)}<div><strong>${escapeHTML(product.name)}</strong><small>${product.remaining} remaining</small></div><span class="admin-status">${product.available ? 'Low stock' : 'Paused'}</span></div>`).join('') : adminEmpty('Stock looks good', 'All products are available with more than 3 units remaining.')}</section></div>`;
+    return `<div class="admin-stats">${stats.map(([label, value, description]) => `<article class="admin-stat"><span class="admin-stat-label">${label}</span><strong>${value}</strong><small>${description}</small></article>`).join('')}</div><div class="admin-panels"><section class="admin-panel"><div class="admin-panel-heading"><div><h2>Requests to review</h2><p>Approve a request to confirm the reservation.</p></div><button class="secondary" data-open-tab="reservations">View all</button></div>${adminReservationTable(pending.slice(0, 5), true)}</section><section class="admin-panel"><div class="admin-panel-heading"><div><h2>Stock attention</h2><p>Low stock or reservations switched off.</p></div><button class="secondary" data-open-tab="inventory">Manage</button></div>${attention.length ? attention.map(product => `<div class="admin-stock-row"><img src="${productImages[product.id]}" alt="" width="44" height="44"><div><strong>${escapeHTML(product.name)}</strong><small>${product.remaining} remaining</small></div><span class="admin-status">${product.available ? 'Low stock' : 'Paused'}</span></div>`).join('') : adminEmpty('Stock looks good', 'All products are available with more than 3 units remaining.')}</section></div>`;
 }
 
 function adminToolbar(placeholder, options) {
     return `<div class="admin-toolbar"><input id="adminSearch" type="search" aria-label="Search ${adminState.tab}" placeholder="${placeholder}" value="${escapeHTML(adminState.search)}"><select id="adminFilter" aria-label="Filter ${adminState.tab}">${options.map(option => `<option ${option === adminState.filter ? 'selected' : ''}>${option}</option>`).join('')}</select></div><div id="adminResults"></div>`;
+}
+
+function adminInventory() {
+    return `<form id="adminInventoryForm" class="admin-panel"><div class="admin-panel-heading"><div><p>Total supplied includes reserved and collected units. Rejected and cancelled requests release stock.</p></div></div><div class="admin-table-scroll"><table class="admin-table"><thead><tr><th>Product</th><th>Used units</th><th>Remaining</th><th>Total supplied</th><th>Price (PHP)</th><th>Reservations</th></tr></thead><tbody>${items.map(product => `<tr><td><div class="admin-product-cell"><img src="${productImages[product.id]}" alt="" width="48" height="48"><div><strong>${escapeHTML(product.name)}</strong><small>${escapeHTML(product.category === 'Lighting' ? 'Lights' : product.category)}</small></div></div></td><td>${product.used}</td><td>${product.remaining}</td><td><input aria-label="Total supplied for ${escapeHTML(product.name)}" name="stock-${product.id}" type="number" min="${product.used}" max="1000000" step="1" value="${product.stock}" required></td><td><input aria-label="Price for ${escapeHTML(product.name)}" name="price-${product.id}" type="number" min="0.01" max="1000000" step="0.01" value="${product.price}" required></td><td><label><input name="available-${product.id}" type="checkbox" ${product.available ? 'checked' : ''}> Accept requests</label></td></tr>`).join('')}</tbody></table></div><div class="admin-form-footer"><p>Changes appear in the customer catalog after saving.</p><button type="submit">Save inventory</button></div></form>`;
 }
 
 function renderAdminResults() {
@@ -131,32 +125,7 @@ function renderAdmin() {
     adminElement('navPending').textContent = adminState.reservations.filter(row => row.status === 'Pending').length;
     adminElement('navQuestions').textContent = adminState.inquiries.filter(row => !row.reply?.trim()).length;
     document.querySelectorAll('[data-admin-tab]').forEach(button => { if (button.dataset.adminTab === adminState.tab) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
-    if (adminState.tab === 'inquiries' && window.AbdelInquiryInbox) {
-        window.AbdelInquiryInbox.mount(adminElement('adminContent'), {
-            client: getStoreSupabase(), user: accountState.user, admin:true
-        });
-        return;
-    }
-    window.AbdelInquiryInbox?.close(adminElement('adminContent'));
-    if (adminState.tab === 'customers') {
-        window.renderCustomerPenalties(adminElement('adminContent'),storeRpc);
-        return;
-    }
-    if (adminState.tab === 'reports') {
-        window.renderAdminReports(adminElement('adminContent'), adminState.reservations, items);
-        return;
-    }
-    adminElement('adminContent').innerHTML = adminState.tab === 'overview' ? adminOverview() : adminState.tab === 'inventory' ? '' : adminState.tab === 'reservations' ? adminToolbar('Search customer, product, or reference…', ['All', 'Pending', 'Approved', 'Collected', 'Rejected', 'Cancelled']) : adminToolbar('Search customer or question…', ['All', 'Awaiting reply', 'Replied']);
-    if (adminState.tab === 'inventory') window.mountInventorySku?.(adminElement('adminContent'), {
-        products: items, reservations: adminState.reservations, rpc: storeRpc, refresh: loadAdminDashboard,
-        uploadPhoto: file => window.uploadSkuPhoto(file, getStoreSupabase(), accountState.user.id, storeRpc),
-        photo: product => {
-            const holder = document.createElement('div');
-            holder.innerHTML = adminProductThumbnail(product, 64);
-            return holder.querySelector('img')?.src;
-        }
-    });
-    if (adminState.tab === 'reservations') window.renderPickupCalendar?.(adminElement('adminContent'), adminState.reservations, adminProductName);
+    adminElement('adminContent').innerHTML = adminState.tab === 'overview' ? adminOverview() : adminState.tab === 'inventory' ? adminInventory() : adminState.tab === 'reservations' ? adminToolbar('Search customer, product, or reference…', ['All', 'Pending', 'Approved', 'Collected', 'Rejected', 'Cancelled']) : adminToolbar('Search customer or question…', ['All', 'Awaiting reply', 'Replied']);
     renderAdminResults();
 }
 
@@ -170,11 +139,10 @@ function openAdminTab(tab) {
 }
 
 async function adminChangeReservation(button) {
-    if (button.closest('.pickup-entry-actions') && button.dataset.nextStatus === 'Cancelled' && !confirm('Cancel this reservation?')) return;
     button.disabled = true;
     try {
         await api('reservation-status', { id: button.dataset.reservationId, status: button.dataset.nextStatus });
-        if (await loadAdminDashboard()) adminFeedback(button.dataset.nextStatus === 'Collected' ? 'Pickup recorded. Reservation marked as collected.' : 'Reservation updated to ' + button.dataset.nextStatus + '.');
+        if (await loadAdminDashboard()) adminFeedback('Reservation updated to ' + button.dataset.nextStatus + '.');
     } catch (error) {
         if (await loadAdminDashboard()) adminFeedback(error.message, true);
     }
@@ -184,7 +152,7 @@ async function adminChangeReservation(button) {
 function adminReply(id) {
     const row = adminState.inquiries.find(inquiry => inquiry.id === id);
     if (!row || !isStoreAdmin()) return;
-    openDialog('Reply to ' + row.name, `<p><strong>${escapeHTML(row.subject)}</strong></p>${window.AbdelInquiryConversation.render(row,"admin")}<form id="adminReplyForm"><label for="adminReplyText">Your reply</label><textarea id="adminReplyText" name="reply" rows="5" maxlength="1000" required>${escapeHTML(row.reply || '')}</textarea><button type="submit">Send reply</button><p class="info">The customer can read your reply in their account’s inquiries.</p></form>`);
+    openDialog('Reply to ' + row.name, `<p><strong>${escapeHTML(row.subject)}</strong></p><p class="message-text">${escapeHTML(row.question)}</p><form id="adminReplyForm"><label for="adminReplyText">Your reply</label><textarea id="adminReplyText" name="reply" rows="5" maxlength="2000" required>${escapeHTML(row.reply || '')}</textarea><button type="submit">Send reply</button><p class="info">The customer can read your reply in their account’s inquiries.</p></form>`);
     adminElement('adminReplyForm').onsubmit = event => {
         event.preventDefault();
         formAction(event.target, async () => {
@@ -232,6 +200,15 @@ adminElement('adminContent').addEventListener('input', event => {
 });
 adminElement('adminContent').addEventListener('change', event => {
     if (event.target.id === 'adminFilter') { adminState.filter = event.target.value; renderAdminResults(); }
+});
+adminElement('adminContent').addEventListener('submit', event => {
+    if (event.target.id !== 'adminInventoryForm') return;
+    event.preventDefault();
+    formAction(event.target, async () => {
+        const data = new FormData(event.target);
+        await api('inventory', { products: items.map(product => ({ id: product.id, stock: Number(data.get('stock-' + product.id)), price: Number(data.get('price-' + product.id)), available: data.has('available-' + product.id) })) });
+        if (await loadAdminDashboard()) adminFeedback('Inventory saved. Customers will see the updated stock and prices.');
+    });
 });
 document.addEventListener('abdel:state', () => {
     if (!isStoreAdmin() || (adminState.userId && adminState.userId !== accountState.user.id)) {

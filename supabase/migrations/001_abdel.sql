@@ -1,3 +1,5 @@
+-- Run in your Supabase project's SQL Editor. Objects are prefixed to avoid
+-- colliding with unrelated application tables. Existing catalog data is preserved.
 begin;
 create schema if not exists abdel_private;
 revoke all on schema abdel_private from public, anon, authenticated;

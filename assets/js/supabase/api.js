@@ -1,20 +1,14 @@
 function applyAccountState(result) {
     if ('user' in result) accountState.user = result.user;
     if ('bookingCount' in result) accountState.bookingCount = result.bookingCount;
-    if (result.products) {
-        const previous = new Map(items.map(product => [product.id, product]));
-        const catalog = result.products.filter(product => !product.archived)
-            .map(product => ({ ...previous.get(product.id), ...product }));
-        items.splice(0, items.length, ...catalog);
-    }
-    const accountButton = document.getElementById('accountButton');
-    const ownerButton = document.getElementById('ownerButton');
-    if (accountButton) accountButton.textContent = accountState.user ? 'My account' : 'Sign in';
-    if (ownerButton) ownerButton.hidden = accountState.user?.role !== 'owner' || !accountState.user?.verified;
-    if (document.getElementById('products')) { count(); render(); }
-    document.dispatchEvent?.(new CustomEvent('abdel:state'));
+    if (result.products) result.products.forEach(p => {
+        const product = items.find(item => item.id === p.id);
+        if (product) Object.assign(product, p);
+    });
+    document.getElementById('accountButton').textContent = accountState.user ? 'My account' : 'Sign in';
+    document.getElementById('ownerButton').hidden = accountState.user?.role !== 'owner';
+    count(); render();
 }
-
 async function api(action = 'bootstrap', data = null) {
     const client = getStoreSupabase();
     const result = {};
@@ -34,7 +28,7 @@ async function api(action = 'bootstrap', data = null) {
             }));
             if (registration.session) {
                 await client.auth.signOut();
-                throw new Error('Email confirmation is disabled. The owner must enable Confirm email in Supabase before accepting registrations.');
+                throw new Error('Email confirmation is disabled for this project. The owner must enable Confirm email in Supabase before accepting registrations.');
             }
             return { message: 'Check your inbox and Spam folder for your verification code. Existing customers can sign in or request a fresh code.' };
         }
@@ -98,7 +92,6 @@ async function api(action = 'bootstrap', data = null) {
     const state = await storeRpc('abdel_bootstrap');
     applyAccountState(state);
     accountState.ready = true;
-    const notice = document.getElementById('appNotice');
-    if (notice) { notice.textContent = 'Verified accounts for reservations | Payment and pickup in store'; notice.hidden = false; }
+    document.getElementById('appNotice').textContent = 'Connected to Supabase · Verified accounts for reservations · Payment and pickup in store';
     return { ...state, ...result };
 }

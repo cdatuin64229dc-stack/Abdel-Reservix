@@ -28,7 +28,7 @@ function reservationSubmittedAt(value) {
         return result.data;
     }
     async function rpc(name,args={}){const result=await client.rpc(name,args);if(result.error)fail(result.error);return result.data;}
-    const redirect=()=>new URL('Abdel.html',location.href).href;
+    const redirect=()=>new URL('inventory-original.html',location.href).href;
     function show(title,html){openDialog(title,html);content.querySelectorAll('input[type=password]').forEach(input=>{
         const wrapper=document.createElement('span');wrapper.className='auth-password';input.before(wrapper);wrapper.append(input);
         const eye=document.createElement('button');eye.type='button';eye.setAttribute('aria-label','Show password');eye.setAttribute('aria-pressed','false');eye.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="m3 3 18 18"/></svg>';
@@ -40,13 +40,10 @@ function reservationSubmittedAt(value) {
         let error=form.querySelector('.auth-error');if(!error){error=document.createElement('p');error.className='auth-error';error.setAttribute('role','alert');form.append(error);}error.hidden=true;
         try{await operation(values);}catch(e){error.textContent=e.message;error.hidden=false;}finally{busy=false;buttons.forEach(b=>b.disabled=false);}
     };}
-    const isPreviousCatalog = catalog => catalog.length > 0 && catalog.every(product => product.id <= 44);
     async function refresh(){
         const state=await rpc('abdel_bootstrap');user=state.user;ready=true;
         if(inquiryDraftOwner!==user?.id){inquiryDrafts.clear();inquiryDraftOwner=user?.id||null;}
-        const catalog = state.products || [];
-        const visibleProducts = isPreviousCatalog(catalog) ? photographedCatalog.map(product => ({ ...product })) : catalog;
-        items.splice(0, items.length, ...visibleProducts.filter(product => !product.archived));
+        const previous=new Map(items.map(p=>[p.id,p]));items.splice(0,items.length,...(state.products||[]).filter(p=>!p.archived).map(p=>({...previous.get(p.id),...p,icon:previous.get(p.id)?.icon||(p.category==='Audio'?'🎧':p.category==='Lighting'?'💡':p.category==='Phones'?'📱':'🔌')})));
         accountButton.textContent=user?'My account':'Sign in';
         let viewed = 0;
         if (user) {
@@ -305,10 +302,6 @@ function reservationSubmittedAt(value) {
         try {
             const catalog = await rpc('abdel_catalog');
             const stock = new Map(catalog.map(item => [item.id,item]));
-            if (!isPreviousCatalog(catalog) && items.some(item => !stock.has(item.id))) {
-                await refresh();
-                return;
-            }
             let changed = false;
             for (const item of items) {
                 const current = stock.get(item.id);

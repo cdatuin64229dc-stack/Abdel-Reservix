@@ -1,3 +1,4 @@
+// Isolated SDK-adapter checks. Never signs up users or sends real email.
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 let checks = 0;

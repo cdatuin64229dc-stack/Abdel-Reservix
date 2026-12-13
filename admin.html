@@ -1,96 +1,81 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
     <title>Admin Dashboard | Abdel Reservix</title>
-    <link rel="stylesheet" href="assets/css/shared/style.css">
-    <link rel="stylesheet" href="assets/css/admin/admin.css">
+    <link rel="stylesheet" href="assets/css/admin/reservation-dashboard.css">
+    <link rel="stylesheet" href="assets/css/shared/inquiry-conversations.css">
+    <script defer src="assets/js/inquiries/inquiry-conversation.js"></script>
     <script defer src="assets/js/vendor/supabase.js"></script>
     <script defer src="assets/js/supabase/supabase-config.js"></script>
-    <script defer src="assets/js/data/product-images.js"></script>
-    <script defer src="assets/js/data/products.js"></script>
-    <script defer src="assets/js/shared/core.js"></script>
-    <script defer src="assets/js/auth/password-fields.js"></script>
-    <script defer src="assets/js/supabase/supabase-client.js"></script>
-    <script defer src="assets/js/supabase/api.js"></script>
-    <script defer src="assets/js/auth/accounts.js"></script>
-    <script defer src="assets/js/auth/password-reset.js"></script>
-    <script defer src="assets/js/customer/catalog.js"></script>
-    <script defer src="assets/js/reservations/reservations.js"></script>
-    <script defer src="assets/js/admin/owner.js"></script>
-    <script defer src="assets/js/inquiries/inquiries.js"></script>
-    <script defer src="assets/js/admin/admin.js"></script>
+    <script defer src="assets/js/admin/admin-features.js"></script>
+    <script defer src="assets/js/admin/reservation-dashboard.js"></script>
 <link rel="stylesheet" href="assets/css/shared/pickup-calendar.css">
 <script defer src="assets/js/reservations/pickup-calendar.js"></script>
-<script defer src="assets/js/inquiries/inquiry-conversation.js"></script>
-<link rel="stylesheet" href="assets/css/shared/inquiry-conversations.css">
 <link rel="stylesheet" href="assets/css/shared/inquiry-inbox.css">
 <script defer src="assets/js/inquiries/inquiry-inbox.js"></script>
 <link rel="stylesheet" href="assets/css/admin/inventory-sku.css">
 <script defer src="assets/js/inventory/inventory-sku.js"></script>
-    <script defer src="assets/js/shared/page-actions.js"></script>
-    <script defer src="assets/js/admin/reports.js"></script>
 <script defer src="assets/js/admin/report-charts.js"></script>
 <script defer src="assets/js/admin/customer-penalties.js"></script>
     <script defer src="assets/js/shared/dialog-close.js"></script>
     <link rel="stylesheet" href="assets/css/shared/blue-theme.css">
 </head>
-<body class="admin-page">
-    <section id="adminGate" class="admin-gate" aria-labelledby="gateTitle">
-        <a class="admin-brand" href="Abdel.html">Abdel Reservix<span>DRY GOODS</span></a>
-        <span class="admin-eyebrow">Store administration</span>
-        <h1 id="gateTitle">Checking your access…</h1>
-        <p id="gateDescription" role="status">Please wait while we verify your account with the store.</p>
-        <form id="adminLoginForm" hidden>
-            <label for="adminEmail">Admin email</label>
-            <input id="adminEmail" name="email" type="email" autocomplete="username" maxlength="254" required>
-            <label for="adminPassword">Password</label>
-            <input id="adminPassword" name="password" type="password" autocomplete="current-password" maxlength="72" required>
-            <button type="submit">Sign in to dashboard</button>
-        </form>
-        <div id="adminGateActions" class="admin-gate-actions" hidden>
-            <button id="adminCheckAccess" type="button">Check access again</button>
-            <button id="adminSwitchAccount" class="secondary" type="button">Use another account</button>
-        </div>
-        <button id="adminForgotPassword" class="account-text-button" type="button" hidden>Forgot your password?</button>
-        <a class="admin-return" href="Abdel.html">← Back to the store</a>
-    </section>
-
-    <div id="adminShell" class="admin-shell" hidden>
-        <aside class="admin-sidebar">
-            <a class="admin-brand" href="Abdel.html">Abdel Reservix<span>DRY GOODS</span></a>
-            <span class="sidebar-label">STORE MANAGEMENT</span>
-            <nav class="admin-navigation" aria-label="Admin dashboard">
-                <button type="button" data-admin-tab="overview" aria-current="page"><span aria-hidden="true">◫</span>Overview</button>
-                <button type="button" data-admin-tab="reservations"><span aria-hidden="true">▤</span>Reservations <span id="navPending" class="nav-count">0</span></button>
-                <button type="button" data-admin-tab="inventory"><span aria-hidden="true">▦</span>Inventory</button>
-                <button type="button" data-admin-tab="customers"><span aria-hidden="true">○</span>Customers</button>
-                <button type="button" data-admin-tab="reports"><span aria-hidden="true"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:0 0 16px;vertical-align:middle"><path d="M2 2v12h12M5 11V8m3 3V5m3 6V3"/></svg></span>Reports</button>
-                <button type="button" data-admin-tab="inquiries"><span aria-hidden="true">✉</span>Inquiry <span id="navQuestions" class="nav-count">0</span></button>
-            </nav>
-            <div class="admin-sidebar-footer">
-                <div class="admin-identity"><span id="adminInitial" aria-hidden="true">A</span><div><strong id="adminUserName"></strong><small>Store administrator</small></div></div>
-                <button id="adminSignOut" type="button">Sign out</button>
+<body>
+    <header class="topbar"><a class="brand" href="Abdel.html">Abdel Reservix<small>DRY GOODS</small></a><span class="admin-label">Admin dashboard</span><a href="Abdel.html">View store ↗</a></header>
+    <main>
+        <section id="dashboardLoading" class="gate loading-card" aria-labelledby="loadingTitle" aria-busy="true"><span class="loading-spinner" aria-hidden="true"></span><h1 id="loadingTitle">Opening your dashboard…</h1><p role="status">Checking your saved sign-in and loading store activity. You do not need to sign in again while this finishes.</p></section>
+        <section id="adminGate" class="gate" hidden aria-labelledby="gateTitle">
+            <span class="eyebrow">STORE MANAGEMENT</span><h1 id="gateTitle">Welcome back, admin.</h1><p id="gateDescription">Sign in with your verified store-owner account to view customer reservations.</p>
+            <form id="dashboardLogin"><label for="dashboardEmail">Email address</label><input id="dashboardEmail" name="email" type="email" autocomplete="email" maxlength="254" required><label for="dashboardPassword">Password</label><div class="password-wrap"><input id="dashboardPassword" name="password" type="password" autocomplete="current-password" maxlength="72" required><button id="dashboardEye" type="button" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button id="dashboardSubmit" type="submit">Sign in to dashboard</button></form>
+            <p id="gateMessage" class="feedback" role="status">Checking your account…</p><button id="dashboardRetry" class="secondary" hidden type="button">Try loading again</button><button id="gateSignOut" class="secondary" hidden type="button">Sign out of this account</button><p><a href="Abdel.html">Back to store / Reset password</a></p>
+        </section>
+        <section id="dashboardShell" hidden aria-labelledby="dashboardTitle">
+            <aside class="dashboard-sidebar" aria-label="Dashboard categories">
+                <span class="eyebrow">STORE MANAGEMENT</span>
+                <nav class="dashboard-nav" aria-label="Admin navigation">
+                    <a href="#dashboardTitle" class="active" aria-current="location"><span aria-hidden="true">▦</span> Overview</a>
+                    <a href="#productSection"><span aria-hidden="true">◇</span> Product management</a>
+                    <a href="#inventorySection"><span aria-hidden="true">▥</span> Inventory</a>
+                    <a href="#reservationSection"><span aria-hidden="true">▤</span> Reservations</a>
+                    <a href="#enquirySection"><span aria-hidden="true">✉</span> Inquiry</a>
+                    <a href="#customerSection"><span aria-hidden="true">○</span> Customers</a>
+                    <a href="#notificationSection"><span aria-hidden="true">♧</span> Notifications</a>
+                    <a href="#lowStockSection"><span aria-hidden="true">!</span> Low-stock alerts</a>
+                    <a href="#reportSection"><span aria-hidden="true"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="flex:0 0 16px;vertical-align:middle"><path d="M2 2v12h12M5 11V8m3 3V5m3 6V3"/></svg></span> Reports</a>
+                    <a href="#settingsSection"><span aria-hidden="true">⚙</span> Settings</a>
+                </nav>
+                <a class="sidebar-store" href="Abdel.html">View customer page ↗</a>
+            </aside>
+            <div class="dashboard-content">
+            <div class="page-heading"><div><span class="eyebrow">RESERVATION MANAGEMENT</span><h1 id="dashboardTitle">Your store, at a glance.</h1><p>Review customer requests and keep pickups moving.</p></div><div class="heading-actions"><button id="dashboardRefresh" class="secondary">↻ Refresh</button><button id="dashboardSignOut">Sign out</button></div></div>
+            <p id="dashboardIdentity" class="identity"></p>
+            <p id="featureMessage" class="feedback" role="status" hidden></p>
+            <div class="stats" aria-label="Reservation totals"><article><span>Pending review</span><strong id="statPending">0</strong><small>Waiting for your decision</small></article><article><span>Ready for pickup</span><strong id="statApproved">0</strong><small>Approved reservations</small></article><article><span>Collected</span><strong id="statCollected">0</strong><small>Completed pickups</small></article><article><span>Total reservations</span><strong id="statTotal">0</strong><small>Across all statuses</small></article></div>
+            <section class="panel" id="reservationSection" aria-labelledby="reservationTitle"><div class="panel-heading"><div><h2 id="reservationTitle">Customer reservations</h2><p>Approve requests before customers travel to the store.</p></div><span id="dashboardUpdated"></span></div>
+                <div class="toolbar"><label class="search-label" for="reservationSearch">Search reservations<input id="reservationSearch" type="search" list="reservationNames" autocomplete="off" placeholder="Name, email, product, or reference…"></label><label for="reservationFilter">Status<select id="reservationFilter"><option>All</option><option>Pending</option><option>Approved</option><option>Collected</option><option>Rejected</option><option>Cancelled</option></select></label></div>
+                <p id="dashboardMessage" class="feedback" role="status" hidden></p><datalist id="reservationNames"></datalist><p id="reservationCount" class="result-count"></p>
+                <div class="table-scroll"><table><thead><tr><th scope="col">Customer</th><th scope="col">Product</th><th scope="col">Pickup</th><th scope="col">Total</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="reservationRows"></tbody></table></div><div id="reservationEmpty" class="empty" hidden><strong>No reservations yet</strong><p>New customer requests will appear here. Use Refresh to check again.</p></div>
+            </section>
+            <section class="panel inquiry-panel" id="enquirySection" aria-labelledby="inquiryTitle">
+                <div class="panel-heading"><div><h2 id="inquiryTitle">Customer inquiries</h2><p>Read customer questions and reply to their store accounts.</p></div><span id="inquirySummary"></span></div>
+                <div class="toolbar inquiry-toolbar"><label class="search-label" for="inquirySearch">Search inquiries<input id="inquirySearch" type="search" list="inquiryNames" autocomplete="off" placeholder="Name, email, subject, or question…"></label><label for="inquiryArchiveView">Conversations<select id="inquiryArchiveView"><option value="Active">Active</option><option value="Archived">Archived</option><option value="All">All conversations</option></select></label><label for="inquiryFilter">Status<select id="inquiryFilter"><option>All</option><option>Unanswered</option><option>Answered</option></select></label></div>
+                <p class="small-note enquiry-archive-help">Most recent messages appear first. New customer replies automatically move archived chats back to Active.</p>
+                <p id="inquiryMessage" class="feedback" role="status" hidden></p><datalist id="inquiryNames"></datalist><p id="inquiryCount" class="result-count"></p>
+                <div id="inquiryRows" class="inquiry-list"></div><div id="inquiryEmpty" class="empty" hidden><strong>No inquiries yet</strong><p>Customer questions sent from the store will appear here.</p></div>
+            </section>
+            <section class="panel feature-panel" id="productSection" aria-labelledby="productTitle"><div class="panel-heading"><div><h2 id="productTitle">Product management</h2><p>Add listings, edit product details, and upload photos.</p></div><button data-feature="add-product">+ Add product</button></div><div class="toolbar"><label class="search-label" for="productSearch">Search products<input id="productSearch" type="search" placeholder="Product or category…"></label><label for="productFilter">Show<select id="productFilter"><option>Active</option><option>Archived</option><option>All</option></select></label></div><div id="productRows" data-feature-private></div></section>
+            <section class="panel feature-panel" id="inventorySection" aria-labelledby="inventoryTitle"><div class="panel-heading"><div><h2 id="inventoryTitle">Inventory management</h2><p>Track deliveries, stock adjustments, reserved quantities, and pickups.</p></div><button data-feature="stock">Record movement</button></div><div class="toolbar"><label class="search-label" for="inventorySearch">Search inventory<input id="inventorySearch" type="search" placeholder="Product name…"></label></div><div id="inventoryRows" data-feature-private></div><div class="panel-heading"><div><h3>Stock movement history</h3><p>Opening balances mark when tracking started. Earlier movements are not reconstructed.</p></div></div><div id="movementRows" data-feature-private></div></section>
+            <section class="panel feature-panel" id="customerSection" aria-labelledby="customerTitle"><div class="panel-heading"><div><h2 id="customerTitle">Customer management</h2><p>Registered customer and administrator accounts.</p></div></div><div id="customerRows" data-feature-private></div></section>
+            <section class="panel feature-panel" id="notificationSection" aria-labelledby="notificationTitle"><div class="panel-heading"><div><h2 id="notificationTitle">Notifications</h2><p>Automatic in-app alerts for reservation updates and inquiry replies. Customers read these under Notifications.</p></div></div><div class="toolbar"><label class="search-label" for="notificationSearch">Search notifications<input id="notificationSearch" type="search" placeholder="Customer or message…"></label></div><div id="notificationRows" data-feature-private></div></section>
+            <section class="panel feature-panel" id="lowStockSection" aria-labelledby="lowStockTitle"><div class="panel-heading"><div><h2 id="lowStockTitle">Low-stock alerts</h2><p>Set each product’s alert level in Product management.</p></div><span id="lowStockSummary" data-feature-private></span></div><div id="lowStockRows" data-feature-private></div></section>
+            <section class="panel feature-panel" id="reportSection" aria-labelledby="reportTitle"><div class="panel-heading"><div><h2 id="reportTitle">Reports</h2><p>Reservation activity and the current inventory snapshot.</p></div></div><div class="stats report-totals" id="reportTotals" data-feature-private></div><div id="reportStatuses" class="report-statuses" data-feature-private></div><p class="small-note panel-note">Collected reservation value is based on reservation prices. It is not a payment or profit report. Inventory totals show current stock.</p><section aria-labelledby="reportChartsTitle"><h3 id="reportChartsTitle">Report graphs</h3><div class="toolbar"><label for="reportFrom">Reservations from<input id="reportFrom" type="date"></label><label for="reportTo">To<input id="reportTo" type="date"></label></div><div id="reportGraphs" data-feature-private></div></section><div class="export-actions"><button data-export="reservations">Download reservations CSV</button><button class="secondary" data-export="inventory">Inventory CSV</button><button class="secondary" data-export="movements">Stock movements CSV</button></div></section>
+            <section class="panel feature-panel" id="settingsSection" aria-labelledby="settingsTitle"><div class="panel-heading"><div><h2 id="settingsTitle">Settings</h2><p>Store information appears on the customer page.</p></div></div><form id="storeSettingsForm" class="settings-form" data-feature-private></form><div class="panel-heading"><div><h3>Admin access</h3><p>Grant access to an existing registered account or remove it. At least one administrator must remain.</p></div></div><div id="adminAccessRows" data-feature-private></div></section>
             </div>
-        </aside>
-        <div class="admin-workspace">
-            <header class="admin-topbar">
-                <div><span class="admin-eyebrow">Abdel Dry Goods Trading</span><p id="adminBreadcrumb">Store management / Overview</p></div>
-                <div class="admin-topbar-actions"><a href="Abdel.html">View store ↗</a><button id="adminRefresh" class="secondary" type="button">↻ Refresh</button><button id="adminMobileSignOut" class="secondary admin-mobile-signout" type="button">Sign out</button></div>
-            </header>
-            <main class="admin-main">
-                <div class="admin-heading"><div><h1 id="adminPageTitle">Store overview</h1><p id="adminPageDescription">A clear view of your store's next steps.</p></div><span class="admin-access-badge">✓ Verified admin</span></div>
-                <p id="adminMessage" class="admin-feedback" role="status" hidden></p>
-                <div id="adminContent" aria-live="polite"></div>
-                <p id="adminUpdated" class="admin-updated"></p>
-            </main>
-        </div>
-    </div>
-    <dialog id="dialog">
-        <div class="dialog-head"><h2 id="dialogTitle"></h2><button class="close" aria-label="Close" data-page-action="close-dialog">×</button></div>
-        <div id="dialogContent"></div>
-    </dialog>
+        </section>
+    </main>
+    <dialog id="managementDialog" class="management-dialog"><div class="management-dialog-header"><h2 id="managementTitle"></h2><button id="managementClose" class="secondary" type="button" aria-label="Close form">×</button></div><div id="managementContent"></div></dialog>
 </body>
 </html>

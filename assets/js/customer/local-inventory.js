@@ -69,7 +69,7 @@
             if (!p) return '';
             // Serialize identifiers as JS strings and escape them for HTML attributes.
             const key = escapeHTML(JSON.stringify(String(r.id)));
-            return `<div class="record"><strong>${escapeHTML(p.name)}</strong> <span class="status" data-reservation-status="${escapeHTML(r.status)}">${escapeHTML(r.status)}</span>
+            return `<div class="record"><strong>${escapeHTML(p.name)}</strong> <span class="status">${escapeHTML(r.status)}</span>
     <p>Reference: ${escapeHTML(r.id)}</p><p>${escapeHTML(r.customer)} · Quantity: ${escapeHTML(r.quantity)}</p>
     <p>Pickup: ${escapeHTML(r.pickup)} · Total: ${peso((r.unitPrice ?? p.price) * Number(r.quantity))}</p>
     ${admin ? `<p>Contact: ${escapeHTML(r.phone)}</p>` : ''}
@@ -128,7 +128,7 @@
         window.addEventListener('storage', e => {
             if (e.key === 'abdelInventory') get('abdelInventory').forEach(s => {
                 const p = items.find(p => p.id === s.id);
-                if (p && Number.isInteger(s.stock) && s.stock >= 0 & Number.isFinite(s.price) && s.price > 0) Object.assign(p, { stock: s.stock, price: s.price, available: !!s.available });
+                if (p && Number.isInteger(s.stock) && s.stock >= 0 && Number.isFinite(s.price) && s.price > 0) Object.assign(p, { stock: s.stock, price: s.price, available: !!s.available });
             });
             count(); render();
         });

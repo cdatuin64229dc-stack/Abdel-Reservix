@@ -26,16 +26,7 @@
         bytes[8] = (bytes[8] & 63) | 128;
         return Array.from(bytes,(byte,index) => ([4,6,8,10].includes(index) ? '-' : '') + byte.toString(16).padStart(2,'0')).join('');
     }
-    async function abandonPhoto(rpc,path) {
-        try {
-            await rpc('abdel_abandon_product_image',{p_path:path});
-        } catch (error) {
-            // The upload registration still expires if the immediate cleanup request fails.
-            console.warn('Product photo cleanup will retry after upload registration expires.',error);
-        }
-    }
-
-    window.uploadSkuPhoto = async function (file,client,userId,rpc) {
+    window.uploadSkuPhoto = async function (file,client,userId) {
         if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10*1024*1024) {
             throw new Error('Choose a JPG, PNG, or WebP photo up to 10 MB.');
         }
@@ -56,25 +47,10 @@
         const hex = Array.from(bytes,value => value.toString(16).padStart(2,'0')).join('');
         const name = [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
         const path = userId + '/' + name + '.jpg';
-        await rpc('abdel_register_product_image',{p_path:path});
-        try {
-            const {error} = await client.storage.from('abdel-product-images').upload(path,blob,{contentType:'image/jpeg',upsert:false});
-            if (error) throw error;
-        } catch (error) {
-            await abandonPhoto(rpc,path);
-            throw error;
-        }
+        const {error} = await client.storage.from('abdel-product-images').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+        if (error) throw error;
         return path;
     };
-
-    async function saveProductWithPhoto(rpc,payload,uploadedPhoto) {
-        try {
-            return await rpc('abdel_sku_product_save',{p_product:payload});
-        } catch (error) {
-            if (uploadedPhoto) await abandonPhoto(rpc,uploadedPhoto);
-            throw error;
-        }
-    }
 
     window.mountInventorySku = (host, {products, reservations = [], rpc, refresh, photo, uploadPhoto}) => {
         if (!host || !products.some(product => product.sku)) return;
@@ -118,7 +94,7 @@
         let ascending = true;
         const columns = [
             ['SKU','sku'],['Product Name','name'],['Category'],['Variant'],
-            ['Unit Price','price'],['Available Stock','remaining'],['Stock Status'],['Accept reservations'],['Actions']
+            ['Unit Price','price'],['Available Stock','remaining'],['Stock Status'],['Actions']
         ];
         for (const [label,key] of columns) {
             const header = make('th');
@@ -134,62 +110,6 @@
             headers.append(header);
         }
         const active = products.filter(p => !p.archived && p.sku);
-        const availabilityChanges = new Map();
-        const availabilityHeader = headers.cells[columns.length - 2];
-        availabilityHeader.replaceChildren();
-        const selectAll = field(availabilityHeader,'Accept reservations for all shown','all-availability','checkbox');
-        selectAll.className = 'sku-availability-checkbox';
-        let availabilityRows = [];
-        let savingAvailability = false;
-        const acceptsReservations = product => availabilityChanges.get(product.id) ?? Boolean(product.available);
-
-        function setAvailability(product, available) {
-            if (available === Boolean(product.available)) availabilityChanges.delete(product.id);
-            else availabilityChanges.set(product.id,available);
-        }
-
-        function updateAvailabilityControls() {
-            let checked = 0;
-            for (const {product, checkbox} of availabilityRows) {
-                checkbox.checked = acceptsReservations(product);
-                checkbox.disabled = savingAvailability;
-                if (checkbox.checked) checked++;
-            }
-            selectAll.checked = availabilityRows.length > 0 && checked === availabilityRows.length;
-            selectAll.indeterminate = checked > 0 && checked < availabilityRows.length;
-            selectAll.disabled = savingAvailability || !availabilityRows.length;
-            saveAvailability.disabled = savingAvailability || !availabilityChanges.size;
-            saveAvailability.textContent = availabilityChanges.size
-                ? `Save reservation settings (${availabilityChanges.size})` : 'Save reservation settings';
-        }
-
-        selectAll.onchange = () => {
-            for (const {product} of availabilityRows) setAvailability(product,selectAll.checked);
-            updateAvailabilityControls();
-        };
-
-        const saveAvailability = button('Save reservation settings',async () => {
-            const edits = active.filter(product => availabilityChanges.has(product.id)).map(product => ({
-                id:product.id, stock:Number(product.stock), price:Number(product.price),
-                available:acceptsReservations(product), previousStock:Number(product.stock),
-                previousPrice:Number(product.price), previousAvailable:Boolean(product.available)
-            }));
-            if (savingAvailability || !edits.length) return;
-            savingAvailability = true;
-            status.textContent = '';
-            updateAvailabilityControls();
-            try {
-                await rpc('abdel_save_inventory',{p_products:edits});
-                for (const product of active) product.available = acceptsReservations(product);
-                availabilityChanges.clear();
-                status.textContent = 'Reservation settings saved.';
-            } catch (error) {
-                status.textContent = error.message;
-            } finally {
-                savingAvailability = false;
-                updateAvailabilityControls();
-            }
-        });
         let lastAttempt = null;
 
         function show(title, content) {
@@ -270,11 +190,10 @@
                 const payload = Object.fromEntries(values);
                 const file = values.get('photo');
                 delete payload.photo;
-                const uploadedPhoto = file?.size ? await uploadPhoto(file) : '';
-                const image = uploadedPhoto || product?.image_path || '';
+                const image = file?.size ? await uploadPhoto(file) : product?.image_path || '';
                 Object.assign(payload,{id:product?.id ?? null, price:Number(payload.price), stock:Number(payload.stock || 0),
                     available:available.checked,image_path:image,low_stock_threshold:product?.low_stock_threshold ?? 5});
-                await saveProductWithPhoto(rpc,payload,uploadedPhoto);
+                await rpc('abdel_sku_product_save',{p_product:payload});
                 dialog.close();
                 await refresh();
             },'Save product');
@@ -296,18 +215,6 @@
                 editor.append(stockForm);
             }
             show(product ? 'Edit SKU and product' : 'Add product or variant',editor);
-        }
-
-        function deleteProduct(product) {
-            const form = make('form');
-            form.append(make('p', `Remove ${product.name} (${product.sku}) from Inventory and the storefront? Existing reservations remain in reservation history.`));
-            formAction(form, async () => {
-                await rpc('abdel_archive_product', {p_id:product.id});
-                dialog.close();
-                await refresh();
-            }, 'Delete product');
-            form.append(button('Keep product', () => dialog.close()));
-            show('Delete product', form);
         }
 
         async function editCategories() {
@@ -623,7 +530,7 @@
         });
         openCashier.dataset.quickStockOut = '';
         toolbar.append(openCashier,button('Add product or variant',run(() => editProduct())),
-            button('Manage prefixes',run(editCategories)),saveAvailability);
+            button('Manage prefixes',run(editCategories)));
         function stockStatus(product) {
             if (Number(product.remaining) <= 0) return ['out','Out of Stock'];
             if (Number(product.remaining) <= Number(product.low_stock_threshold ?? 5)) return ['low','Low Stock'];
@@ -663,7 +570,6 @@
                 else header.removeAttribute('aria-sort');
             }
             rows.replaceChildren();
-            availabilityRows = [];
             for (const product of visible) {
                 const [level,statusLabel] = stockStatus(product);
                 const row = rows.insertRow();
@@ -676,22 +582,11 @@
                 const badge = make('span',statusLabel);
                 badge.className = 'sku-badge sku-badge-' + level;
                 row.insertCell().append(badge);
-                const checkbox = make('input');
-                checkbox.type = 'checkbox';
-                checkbox.className = 'sku-availability-checkbox';
-                checkbox.setAttribute('aria-label','Accept reservations for ' + product.name + ' (' + product.sku + ')');
-                checkbox.onchange = () => {
-                    setAvailability(product,checkbox.checked);
-                    updateAvailabilityControls();
-                };
-                row.insertCell().append(checkbox);
-                availabilityRows.push({product,checkbox});
                 const actions = make('div');
                 actions.className = 'sku-row-actions';
                 actions.append(
                     actionIcon('Stock Out','M3 7h18v13H3zM3 7l2-4h14l2 4M9 13h6',product,() => quickOut(product),level==='out'),
-                    actionIcon('Edit SKU','m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z',product,run(() => editProduct(product))),
-                    actionIcon('Delete product','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7',product,() => deleteProduct(product))
+                    actionIcon('Edit SKU','m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z',product,run(() => editProduct(product)))
                 );
                 row.insertCell().append(actions);
             }
@@ -700,7 +595,6 @@
                 cell.colSpan = columns.length;
                 cell.textContent = 'No products match your filters.';
             }
-            updateAvailabilityControls();
             count.textContent = visible.length + ' of ' + active.length + ' products';
             found.scrollTop = 0;
         }

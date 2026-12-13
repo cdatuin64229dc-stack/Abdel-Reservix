@@ -1,5 +1,15 @@
 const productVariant = product => product?.variant_label || product?.sku_variant || '';
-items.push(...photographedCatalog.map(product => ({ ...product })));
+const items = [
+            { id: 1, name: "Bluetooth Speaker", category: "Audio", price: 850, icon: "🔊", description: "Portable audio for everyday listening.", available: true },
+            { id: 2, name: "Solar Light Bulb", category: "Lighting", price: 350, icon: "💡", description: "A lighting option for home and outdoor use.", available: true },
+            { id: 3, name: "Rechargeable Flashlight", category: "Lighting", price: 280, icon: "🔦", description: "Portable lighting for work and travel.", available: true },
+            { id: 4, name: "Phone Accessories", category: "Accessories", price: 150, icon: "🎧", description: "Explore accessories for your mobile phone.", available: true },
+            { id: 5, name: "Mobile Phone", category: "Phones", price: 4500, icon: "📱", description: "Stay connected with an everyday phone.", available: true },
+            { id: 6, name: "AM/FM Radio", category: "Audio", price: 650, icon: "📻", description: "Listen to music, local news, and updates.", available: true },
+            { id: 7, name: "Rechargeable Headlight", category: "Lighting", price: 320, icon: "🔦", description: "Hands-free lighting for outdoor tasks.", available: false },
+            { id: 8, name: "Diving Light", category: "Lighting", price: 780, icon: "🔦", description: "Explore lighting equipment for diving.", available: true }
+        ];
+        items.push(...[{"id":22,"name":"USB Keyboard","category":"Accessories","price":350,"icon":"⌨️","description":"Wired USB keyboard for compatible computers. Confirm layout and compatibility in store. Sample price; confirm price and stock with the store.","available":false,"stock":0,"remaining":0,"used":0},{"id":23,"name":"Adjustable Phone Stand","category":"Accessories","price":120,"icon":"📱","description":"Desk stand for compatible mobile phones. Confirm size and adjustment options in store. Sample price; confirm price and stock with the store.","available":false,"stock":0,"remaining":0,"used":0},{"id":24,"name":"Portable Mini Fan","category":"Accessories","price":280,"icon":"🌀","description":"Compact fan for everyday use. Confirm power source and available models in store. Sample price; confirm price and stock with the store.","available":false,"stock":0,"remaining":0,"used":0}]);
         let selected = "All";
         const dialog = document.getElementById("dialog");
         const content = document.getElementById("dialogContent");
@@ -29,7 +39,7 @@ items.push(...photographedCatalog.map(product => ({ ...product })));
             const filtered = items.filter(p => (selected === "All" || p.category === selected) && (p.name + " " + p.description).toLowerCase().includes(term));
             document.getElementById("products").innerHTML = filtered.map(p => `
 <article class="card">
-<div class="image"><span class="badge">${p.available ? "● Available" : "○ Unavailable"}</span>${productVisual(p)}</div>
+<div class="image"><span class="badge">${p.available ? "● Available" : "○ Unavailable"}</span>${p.icon}</div>
 <div class="card-body">
 <span class="category">${p.category === "Lighting" ? "Lights" : p.category}</span>
 <h3>${escapeHTML(p.name)}</h3>${productVariant(p) ? '<p class="product-color">Color: ' + escapeHTML(productVariant(p)) + '</p>' : ''}<p class="product-description">${escapeHTML(p.description)}</p>
@@ -64,8 +74,8 @@ items.push(...photographedCatalog.map(product => ({ ...product })));
 <h3>${peso(p.price)}</h3>
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"><button ${p.available ? "" : "disabled"} data-reserve-product onclick="reserve(${id})">${p.available ? "Reserve this item" : "Currently unavailable"}</button>
 <button class="secondary" onclick="inquiry(${id})">Ask a question</button></div>
-<div class="image" style="border-radius:10px">${productVisual(p)}</div>
-<p class="info">Illustrative product photos and information. Actual specifications, prices, and availability require confirmation from the store.</p>
+<div class="image" style="border-radius:10px">${p.icon}</div>
+<p class="info">Illustrative product information. Actual specifications, prices, and availability require confirmation from the store.</p>
 `);
         }
         function reserve(id) {
@@ -99,7 +109,7 @@ items.push(...photographedCatalog.map(product => ({ ...product })));
         function bookingHTML(r, admin = false) {
             const p = items.find(x => x.id === r.item);
             return `<div class="record">
-<strong>${p.name}</strong> <span class="status" data-reservation-status="${escapeHTML(r.status)}">${escapeHTML(r.status)}</span>
+<strong>${p.name}</strong> <span class="status">${r.status}</span>
 <p>Reference: ${r.id}</p>
 <p>${escapeHTML(r.customer)} · Quantity: ${r.quantity}</p>
 <p>Pickup: ${escapeHTML(r.pickup)} · Sample total: ${peso(p.price * Number(r.quantity))}</p>

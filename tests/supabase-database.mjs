@@ -1,3 +1,5 @@
+// Execute with Node and PGLITE_MODULE pointing to @electric-sql/pglite/dist/index.js.
+// Uses a real, isolated PostgreSQL WASM engine; never connects to the live project.
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 const { PGlite } = process.env.PGLITE_MODULE
@@ -18,6 +20,7 @@ async function as(name) {
 }
 const state = async () => (await db.query('select public.abdel_bootstrap() as state')).rows[0].state;
 const list = async (admin = false) => (await db.query('select public.abdel_reservations($1) as rows', [admin])).rows[0].rows;
+
 try {
     await db.exec(`create role anon; create role authenticated; create schema auth;
       create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb not null default '{}');
@@ -38,10 +41,10 @@ try {
     check((await state()).products.length === 15, 'Public catalog missing.');
     check((await state()).user === null, 'Anonymous user leaked.');
     await denied('select * from public.abdel_profiles');
-    await denied("select public.abdel_reserve(1,1,(now() at time zone 'Asia/Manila')::date,850)");
+    await denied('select public.abdel_reserve(1,1,(now() at time zone \'Asia/Manila\')::date,850)');
     await as('pending');
     check((await state()).user.verified === false, 'Verification comes from auth.users.');
-    await denied("select public.abdel_reserve(1,1,(now() at time zone 'Asia/Manila')::date,850)", [], /EMAIL_UNVERIFIED/);
+    await denied('select public.abdel_reserve(1,1,(now() at time zone \'Asia/Manila\')::date,850)', [], /EMAIL_UNVERIFIED/);
     await denied("select public.abdel_create_inquiry('Bluetooth Speaker','Question')", [], /EMAIL_UNVERIFIED/);
     await as('alice');
     check((await state()).user.role === 'customer', 'Profile role is authoritative.');
@@ -51,8 +54,8 @@ try {
     await denied('select abdel_private.actor(false,false)');
     await denied('select public.abdel_reservations(true)', [], /FORBIDDEN/);
     await denied("select public.abdel_reserve(1,1,date '2000-01-01',850)", [], /VALIDATION/);
-    await denied("select public.abdel_reserve(1,11,(now() at time zone 'Asia/Manila')::date,850)", [], /VALIDATION/);
-    await denied("select public.abdel_reserve(1,1,(now() at time zone 'Asia/Manila')::date,1)", [], /PRICE_CHANGED/);
+    await denied('select public.abdel_reserve(1,11,(now() at time zone \'Asia/Manila\')::date,850)', [], /VALIDATION/);
+    await denied('select public.abdel_reserve(1,1,(now() at time zone \'Asia/Manila\')::date,1)', [], /PRICE_CHANGED/);
     await db.query("select public.abdel_reserve(1,2,(now() at time zone 'Asia/Manila')::date+1,850)");
     const aliceBooking = (await list())[0];
     check(aliceBooking.customer === 'alice Customer' && aliceBooking.unitPrice === 850, 'Account/price snapshot incorrect.');
@@ -62,8 +65,8 @@ try {
     check((await db.query('select * from public.abdel_reservations')).rows.length === 0, 'Reservation RLS leaked another account.');
     check((await db.query('select * from public.abdel_profiles')).rows.length === 1, 'Profile RLS leaked other profiles.');
     await denied('select public.abdel_change_reservation($1,$2)', [aliceBooking.id, 'Cancelled'], /NOT_FOUND/);
-    await denied("select public.abdel_reserve(1,9,(now() at time zone 'Asia/Manila')::date+1,850)", [], /STOCK_CHANGED/);
-    await db.query("select public.abdel_reserve(1,1,(now() at time zone 'Asia/Manila')::date+1,850)");
+    await denied('select public.abdel_reserve(1,9,(now() at time zone \'Asia/Manila\')::date+1,850)', [], /STOCK_CHANGED/);
+    await db.query('select public.abdel_reserve(1,1,(now() at time zone \'Asia/Manila\')::date+1,850)');
     const bobBooking = (await list())[0];
     await denied('select public.abdel_change_reservation($1,$2)', [bobBooking.id, 'Approved'], /STATUS/);
     await denied('select public.abdel_save_inventory($1)', ['[]'], /FORBIDDEN/);
@@ -83,8 +86,8 @@ try {
     await db.query('select public.abdel_change_reservation($1,$2)', [bobBooking.id, 'Cancelled']);
     check((await state()).products[0].remaining === 18, 'Cancelled stock was not released.');
     await as('alice');
-    for (let i = 0; i < 5; i++) await db.query("select public.abdel_reserve(2,1,(now() at time zone 'Asia/Manila')::date+1,350)");
-    await denied("select public.abdel_reserve(2,1,(now() at time zone 'Asia/Manila')::date+1,350)", [], /ACTIVE_LIMIT/);
+    for (let i = 0; i < 5; i++) await db.query('select public.abdel_reserve(2,1,(now() at time zone \'Asia/Manila\')::date+1,350)');
+    await denied('select public.abdel_reserve(2,1,(now() at time zone \'Asia/Manila\')::date+1,350)', [], /ACTIVE_LIMIT/);
     await db.query('select public.abdel_create_inquiry($1,$2)', ['Bluetooth Speaker', '<script>alert(1)</script> A question']);
     const question = (await db.query('select public.abdel_inquiries(false) as rows')).rows[0].rows[0];
     await as('bob');
@@ -99,22 +102,7 @@ try {
     await denied('select public.abdel_create_inquiry($1,$2)', ['Bluetooth Speaker', 'One too many'], /RATE_LIMIT/);
     await db.exec('reset role');
     await db.exec(migration);
-    await db.exec(additionalProducts);
     check((await db.query('select price::float as price from public.abdel_products where id=1')).rows[0].price === 899, 'Rerunning migration overwrote inventory.');
     check((await db.query('select count(*)::int as count from public.abdel_reservations')).rows[0].count === 7, 'Rerunning migration lost bookings.');
-    await db.exec(await readFile(new URL('../supabase/migrations/20261211155122_archive_products.sql', import.meta.url), 'utf8'));
-    await as(null);
-    await denied('select public.abdel_archive_product(2)');
-    await as('alice');
-    await denied('select public.abdel_archive_product(2)');
-    const pendingBooking = (await list()).find(row => row.item === 2 && row.status === 'Pending');
-    await as('owner');
-    await db.query('select public.abdel_archive_product(2)');
-    await db.query('select public.abdel_archive_product(2)');
-    check(!(await state()).products.some(product => product.id === 2), 'Archived product is still in the catalog.');
-    await db.query('select public.abdel_change_reservation($1,$2)', [pendingBooking.id, 'Approved']);
-    check((await list(true)).some(row => row.id === pendingBooking.id && row.status === 'Approved'), 'Archiving blocked an existing reservation.');
-    await as('bob');
-    await denied("select public.abdel_reserve(2,1,(now() at time zone 'Asia/Manila')::date+1,350)", [], /STOCK_CHANGED|UNAVAILABLE/);
     console.log('Passed ' + checks + ' PostgreSQL checks: migration/idempotence, verification, RLS, role protection, private records, stock/price limits, owner actions, and rate limits.');
 } finally { await db.close(); }
