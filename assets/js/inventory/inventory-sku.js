@@ -475,7 +475,7 @@
             actions.append(controls,reasonLabel,submit);
             form.append(results,info,actions,feedback);
             content.append(form,make('h3','Recent Stock Out Activity'),activity());
-            show('Abdel Reservix | Quick Stock Out',content);
+            show('Abdel Dry Goods Online Reservation | Quick Stock Out',content);
             if (initialProduct) selectProduct(initialProduct);
             else showMatches('');
             updateQuantity();

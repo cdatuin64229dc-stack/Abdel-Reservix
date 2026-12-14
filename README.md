@@ -1,6 +1,6 @@
-# Abdel Reservix Dry Goods
+# Abdel Dry Goods Online Reservation
 
-Abdel Reservix is a static storefront and administrator dashboard backed by Supabase Auth and PostgreSQL.
+Abdel Dry Goods Online Reservation is a static storefront and administrator dashboard backed by Supabase Auth and PostgreSQL.
 
 ## Project structure
 

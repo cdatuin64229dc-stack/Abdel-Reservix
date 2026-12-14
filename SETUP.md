@@ -93,7 +93,7 @@ an external sender is configured:
 https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier
 
 In Supabase Dashboard, open Authentication -> Emails -> Templates -> Confirm signup.
-Set the subject to `Your Abdel Dry Goods Trading verification code`, then replace the email
+Set the subject to `Your Abdel Dry Goods Online Reservation verification code`, then replace the email
 body with the contents of `supabase/templates/confirm-signup.html` and save it.
 The essential template variable is `{{ .Token }}`: Supabase replaces it with the
 actual one-time code. Do not replace it with a fixed number or `{{ .TokenHash }}`.
@@ -140,7 +140,7 @@ Google account supports it. Configure credentials only in the Supabase Dashboard
 For a Gmail sender, enable Google 2-Step Verification, then create an App Password
 named Abdel Dry Goods Trading at https://myaccount.google.com/apppasswords . In Supabase,
 open Authentication -> Emails -> SMTP Settings and enable Custom SMTP. Enter the
-Gmail address as both Sender email and Username, use Abdel Dry Goods Trading as Sender
+Gmail address as both Sender email and Username, use Abdel Dry Goods Online Reservation as Sender
 name, and enter the host, port, and App Password above. Save before returning to
 Templates -> Confirm sign up to install the code template.
 
