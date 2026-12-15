@@ -117,7 +117,7 @@
         let sortKey = 'sku';
         let ascending = true;
         const columns = [
-            ['SKU','sku'],['Product Name','name'],['Category'],['Variant'],
+            ['SKU','sku'],['Product Name','name'],['Category'],
             ['Unit Price','price'],['Available Stock','remaining'],['Stock Status'],['Accept reservations'],['Actions']
         ];
         for (const [label,key] of columns) {
@@ -238,9 +238,13 @@
             if (product) category.value = product.sku_category;
             label.append(category);
             form.append(label);
-            field(form,'Model (use the same model name for every variant)','sku_model','text',product?.sku_model);
-            field(form,'Variant code (optional, e.g. S or BLK)','sku_variant','text',product?.sku_variant).pattern = '[A-Za-z0-9]{0,12}';
-            field(form,'Variant details (size, color, storage)','variant_label','text',product?.variant_label);
+            field(form,'Model','sku_model','text',product?.sku_model);
+            const currentColor = productVariant(product);
+            if (currentColor || !(product?.variant_label || product?.sku_variant)) {
+                const color = field(form,'Color (optional)','color','text',currentColor);
+                color.placeholder = 'Use the same model for each color';
+                color.maxLength = 32;
+            }
             const price = field(form,'Price (PHP)','price','number',product?.price);
             Object.assign(price,{min:'0.01',step:'0.01',required:true});
             if (!product) Object.assign(field(form,'Opening stock','stock','number','0'),{min:'0',step:'1',required:true});
@@ -270,6 +274,17 @@
                 const payload = Object.fromEntries(values);
                 const file = values.get('photo');
                 delete payload.photo;
+                // Preserve legacy SKU identifiers when editing existing stock.
+                payload.sku_variant = product?.sku_variant || '';
+                payload.variant_label = product?.variant_label || '';
+                const shade = payload.color?.trim() || '';
+                delete payload.color;
+                if (shade !== currentColor) {
+                    const code = shade.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+                    if (shade && !code) throw new Error('Enter a color name using letters or numbers.');
+                    payload.sku_variant = code;
+                    payload.variant_label = shade ? 'Color: ' + shade : '';
+                }
                 const uploadedPhoto = file?.size ? await uploadPhoto(file) : '';
                 const image = uploadedPhoto || product?.image_path || '';
                 Object.assign(payload,{id:product?.id ?? null, price:Number(payload.price), stock:Number(payload.stock || 0),
@@ -295,7 +310,7 @@
                 },'Save stock quantity');
                 editor.append(stockForm);
             }
-            show(product ? 'Edit SKU and product' : 'Add product or variant',editor);
+            show(product ? 'Edit SKU and product' : 'Add product',editor);
         }
 
         function deleteProduct(product) {
@@ -380,7 +395,7 @@
                     info.append(thumbnail);
                 }
                 info.append(make('h3',item.name),make('p',
-                    [item.sku,item.variant_label,money.format(item.price)].filter(Boolean).join(' · ')));
+                    [item.sku,productVariant(item),money.format(item.price)].filter(Boolean).join(' · ')));
                 const collected = reservations.filter(row => Number(row.item) === Number(item.id) && row.status === 'Collected')
                     .reduce((total,row) => total + Number(row.quantity),0);
                 const physical = Number(item.stock) - collected;
@@ -393,12 +408,12 @@
             }
 
             function showMatches(term) {
-                matches = active.filter(item => [item.sku,item.name,categoryOf(item),item.variant_label,item.sku_variant]
+                matches = active.filter(item => [item.sku,item.name,categoryOf(item),productVariant(item)]
                     .some(value => String(value || '').toLowerCase().includes(term)));
                 highlighted = -1;
                 results.hidden = false;
                 results.replaceChildren(...matches.map(item => button(
-                    [item.sku,item.name,item.variant_label,money.format(item.price),
+                    [item.sku,item.name,productVariant(item),money.format(item.price),
                         Number(item.remaining) > 0 ? item.remaining + ' available' : 'Out of stock']
                         .filter(Boolean).join(' · '),() => selectProduct(item))));
                 if (!matches.length) results.append(make('p','No matching products.'));
@@ -529,7 +544,7 @@
                     const rows = transactions.filter(row => {
                         const date = day.format(new Date(row.created_at));
                         return (!from.value || date >= from.value) && (!to.value || date <= to.value)
-                            && [row.transaction_reference,row.sku,row.product_name,row.variant,row.actorName]
+                            && [row.transaction_reference,row.sku,row.product_name,row.actorName]
                                 .some(value => String(value || '').toLowerCase().includes(term));
                     });
                     layout.replaceChildren();
@@ -540,7 +555,7 @@
                         const card = make('article');
                         card.className = 'cashier-transaction';
                         const main = make('div');
-                        main.append(make('strong',[row.product_name,row.variant].filter(Boolean).join(' · ')),
+                        main.append(make('strong',row.product_name),
                             make('p',[row.sku,dateTime.format(new Date(row.created_at))].filter(Boolean).join(' · ')),
                             make('p','Remaining stock: ' + (chain[0]?.updated_stock ?? row.updated_stock)));
                         const result = make('div');
@@ -622,7 +637,7 @@
             delete openCashier.dataset.message;
         });
         openCashier.dataset.quickStockOut = '';
-        toolbar.append(openCashier,button('Add product or variant',run(() => editProduct())),
+        toolbar.append(openCashier,button('Add product',run(() => editProduct())),
             button('Manage prefixes',run(editCategories)),saveAvailability);
         function stockStatus(product) {
             if (Number(product.remaining) <= 0) return ['out','Out of Stock'];
@@ -670,7 +685,8 @@
                 const sku = make('th',product.sku);
                 sku.scope = 'row';
                 row.append(sku);
-                for (const value of [product.name,categoryOf(product),product.variant_label || product.sku_variant || '—',money.format(product.price),number.format(product.remaining)]) {
+                const displayName = [product.name,productVariant(product)].filter(Boolean).join(' · ');
+                for (const value of [displayName,categoryOf(product),money.format(product.price),number.format(product.remaining)]) {
                     row.insertCell().textContent = value;
                 }
                 const badge = make('span',statusLabel);

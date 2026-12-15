@@ -89,7 +89,7 @@
                 );
                 const facts = element('dl', undefined, 'pickup-entry-facts');
                 for (const [label, value] of [
-                    ['Product', row.productName || productName(row.item)],
+                    ['Product', productName(row.item) || row.productName],
                     ['Quantity', String(row.quantity)],
                     ['Reference', row.id]
                 ]) {

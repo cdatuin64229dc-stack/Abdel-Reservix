@@ -23,9 +23,12 @@ const adminDate = value => {
 };
 const adminEmpty = (title, description) => `<div class="admin-empty"><strong>${escapeHTML(title)}</strong><p>${escapeHTML(description)}</p></div>`;
 const adminStatus = value => `<span class="admin-status ${['Pending', 'Approved', 'Rejected', 'Cancelled', 'Collected'].includes(value) ? value.toLowerCase() : ''}">${escapeHTML(value)}</span>`;
-const adminProductName = id => items.find(product => Number(product.id) === Number(id))?.name
-    || adminState.reservations.find(row => Number(row.item) === Number(id) && row.productName)?.productName
-    || 'Unknown product';
+const adminProductName = id => {
+    const product = items.find(item => Number(item.id) === Number(id));
+    const name = product?.name || adminState.reservations.find(row => Number(row.item) === Number(id) && row.productName)?.productName || 'Unknown product';
+    const color = productVariant(product);
+    return color ? name + ' · Color: ' + color : name;
+};
 
 function adminGate(message = '') {
     if (dialog.open) dialog.close();

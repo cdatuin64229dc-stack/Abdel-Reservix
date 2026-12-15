@@ -1,4 +1,3 @@
-const productVariant = product => product?.variant_label || product?.sku_variant || '';
 items.push(...photographedCatalog.map(product => ({ ...product })));
         let selected = "All";
         const dialog = document.getElementById("dialog");
@@ -41,20 +40,34 @@ items.push(...photographedCatalog.map(product => ({ ...product })));
                 b.setAttribute("aria-pressed", b.dataset.category === selected);
             });
         }
+        function reservationColors(product) {
+            if (!productVariant(product)) return [];
+            const model = product.sku_model?.trim().toLowerCase();
+            return items.filter(option => !option.archived && productVariant(option) &&
+                (option.id === product.id || (model && product.sku_category &&
+                    option.sku_model?.trim().toLowerCase() === model &&
+                    option.sku_category === product.sku_category && option.category === product.category)));
+        }
+
         function variantOptions(product) {
-            if (!product.sku_model || !product.sku_category) return '';
-            const variants = items.filter(option =>
-                option.sku_model?.toLowerCase() === product.sku_model.toLowerCase() &&
-                option.sku_category === product.sku_category
-            );
-            if (variants.length < 2 && !productVariant(product)) return '';
-            return '<div class="product-variants" role="group" aria-label="Color"><strong>Color</strong><div>' +
-                variants.map(option => {
-                    const disabled = !option.available || remaining(option.id) <= 0;
-                    return '<button type="button" class="secondary" data-variant-id="' + Number(option.id) +
-                        '" aria-pressed="' + (option.id === product.id) + '"' + (disabled ? ' disabled' : '') + '>' +
-                        escapeHTML(productVariant(option) || option.name) + (disabled ? ' (Unavailable)' : '') + '</button>';
-                }).join('') + '</div></div>';
+            const colors = reservationColors(product);
+            if (!colors.length) return '';
+            return '<fieldset class="reservation-colors"><legend>Color Selection (required)</legend><div>' +
+                colors.map(option => {
+                    const id = Number(option.id);
+                    return '<label><input type="radio" name="colorSku" required value="' + id +
+                        '" data-variant-id="' + id + '"><span class="color-choice">' +
+                        '<span class="color-sample" aria-hidden="true"></span><span>' +
+                        escapeHTML(productVariant(option)) + '<small></small></span></span></label>';
+                }).join('') + '</div></fieldset>';
+        }
+
+        function swatchColor(name) {
+            const key = name.toLowerCase().replace(/\s/g, '');
+            const aliases = {clear:'transparent', rosegold:'#b76e79', smokegrey:'#707880',
+                smokegray:'#707880', matteblack:'#202020', navyblue:'navy'};
+            const shade = aliases[key] || key;
+            return /^[a-z]+$|^#[a-f0-9]{6}$/i.test(shade) && CSS.supports('color', shade) ? shade : '';
         }
 
         function details(id) {
@@ -65,7 +78,6 @@ items.push(...photographedCatalog.map(product => ({ ...product })));
 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"><button ${p.available ? "" : "disabled"} data-reserve-product onclick="reserve(${id})">${p.available ? "Reserve this item" : "Currently unavailable"}</button>
 <button class="secondary" onclick="inquiry(${id})">Ask a question</button></div>
 <div class="image" style="border-radius:10px">${productVisual(p)}</div>
-<p class="info">Illustrative product photos and information. Actual specifications, prices, and availability require confirmation from the store.</p>
 `);
         }
         function reserve(id) {

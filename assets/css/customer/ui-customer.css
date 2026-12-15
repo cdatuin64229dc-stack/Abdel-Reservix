@@ -268,3 +268,18 @@ body #dialogContent button.auth-text:hover { background: var(--theme-raised); }
     .store-nav-links a { font-size: .8rem; }
     .auth-actions > * { flex: 1 1 100%; }
 }
+
+/* One native radio per reservable color SKU. */
+#dialogContent .reservation-colors { margin: 16px 0; padding: 0; border: 0; min-inline-size: 0; }
+.reservation-colors legend { padding: 0; font-size: .95rem; font-weight: 600; }
+.reservation-colors > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,140px),1fr)); gap: 8px; margin-top: 9px; }
+#dialogContent .reservation-colors label { position: relative; margin: 0; min-width: 0; }
+#dialogContent .reservation-colors input { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; opacity: 0; }
+.reservation-colors .color-choice { display: flex; align-items: center; gap: 9px; padding: 10px; background: var(--theme-page); border: var(--ui-border); border-radius: 10px; cursor: pointer; overflow-wrap: anywhere; }
+.reservation-colors .color-sample { width: 23px; height: 23px; flex: none; border: 2px solid white; border-radius: 50%; background: repeating-linear-gradient(45deg,#7397c2 0 3px,#fff 3px 6px); }
+.reservation-colors .color-sample[style*="background-color"] { background-image: none; }
+.reservation-colors small { display: block; color: var(--ui-soft); font-size: .8rem; font-weight: 400; }
+.reservation-colors input:checked + .color-choice { background: #245b96; border-color: white; box-shadow: inset 0 0 0 1px white; }
+.reservation-colors input:checked + .color-choice::after { content: '✓'; margin-left: auto; }
+.reservation-colors input:focus-visible + .color-choice { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+.reservation-colors input:disabled + .color-choice { opacity: .7; cursor: not-allowed; border-style: dashed; }

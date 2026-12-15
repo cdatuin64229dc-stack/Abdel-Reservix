@@ -1,11 +1,11 @@
 :root { color-scheme: dark; --theme-page:#0e294c; --theme-panel:#173b68; --theme-raised:#204a7c; --theme-text:#f7faff; --theme-muted:#d3e2f6; --theme-line:#52739a; }
 html, body { background:var(--theme-page); color:var(--theme-text); }
 body :is(header, .topbar, .customer-sidebar, .dashboard-sidebar, .admin-sidebar, .hero, .about, .how, .notice, .card, .card-body, .gate, .panel, .admin-panel, .admin-stat, dialog, .personal-info, .account-record, .record, .auth-status, .sku-inventory, .sku-results, .sku-table, .inbox, .inbox-list, .inbox-header, .pickup-calendar, .walkthrough-bar, .how-step, .reservation-review, .stats article) { background:var(--theme-panel); color:var(--theme-text); border-color:var(--theme-line); }
-body :is(.store-nav-links a, nav a, nav .logo, .brand, .admin-brand, .card h3, .account-record-heading strong, .inbox-row, .product-variants > span) { color:var(--theme-text); }
+body :is(.store-nav-links a, nav a, nav .logo, .brand, .admin-brand, .card h3, .account-record-heading strong, .inbox-row) { color:var(--theme-text); }
 body :is(p, dt, small, .category, .eyebrow, .sku-count, .inbox-row-meta, .inbox-subject, .inbox-typing) { color:var(--theme-muted); }
 body :is(input, select, textarea) { background:var(--theme-page); color:var(--theme-text); border-color:var(--theme-line); }
 body :is(input, textarea)::placeholder { color:var(--theme-muted); opacity:1; }
-body :is(button, .button, .secondary, .sku-inventory .sku-icon, .product-variants button) { background:#fff; color:#173b68; border-color:#d3e2f6; }
+body :is(button, .button, .secondary, .sku-inventory .sku-icon) { background:#fff; color:#173b68; border-color:#d3e2f6; }
 body :is(button, .button):disabled { background:#d8e2ee; color:#475b76; }
 body :is(th, .sku-table thead th, .inbox-bubble.is-received) { background:var(--theme-raised); color:var(--theme-text); }
 body td { border-color:var(--theme-line); }
@@ -38,7 +38,6 @@ body dialog > :is(.dialog-head, .management-dialog-header, .sku-dialog-header) {
 
 body .account-record[data-unread="true"] { background: var(--theme-raised); color: #fff; }
 body .account-record[data-unread] .account-record-heading .status { background: #dceaff; color: #173b68; }
-#products .card .product-color { color: #fff; }
 
 body :is(.admin-stat strong, .admin-stat small, .admin-empty strong, .admin-table td small, .admin-stock-row small, .stats article small, .stats article:first-child small, #dashboardUpdated, #dashboardIdentity, #adminBreadcrumb, #adminUpdated) {
     color: var(--theme-text);

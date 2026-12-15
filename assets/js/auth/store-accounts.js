@@ -150,7 +150,7 @@ function reservationSubmittedAt(value) {
         const pickupNotice = '<p id="pickupWindowNotice"><strong>' + safe(warning) +
             '</strong><br>Latest pickup date: ' + safe(latestLabel) + ' (Philippine time)</p>';
         show('Reserve ' + product.name, allowanceCard(allowance) + reservationPenaltyCard(penalty) + '<p>Reserving as ' + safe(user.name) +
-            '. Wait for approval before visiting the store. You can make up to five reservations per day, including cancellations. Uncollected reservations are automatically cancelled the next day.</p><form>' + (variantOptions(product) || '<p class="product-variants"><strong>Color</strong> <span>No options listed</span></p>') + '<label for="reservationQuantity">Quantity</label><div class="reservation-quantity"><button type="button" class="secondary" data-quantity-step="-1" aria-label="Decrease quantity">−</button><input id="reservationQuantity" name="quantity" type="number" min="1" max="' +
+            '. Wait for approval before visiting the store. You can make up to five reservations per day, including cancellations. Uncollected reservations are automatically cancelled the next day.</p><form>' + variantOptions(product) + '<label for="reservationQuantity">Quantity</label><div class="reservation-quantity"><button type="button" class="secondary" data-quantity-step="-1" aria-label="Decrease quantity">−</button><input id="reservationQuantity" name="quantity" type="number" min="1" max="' +
             limit + '" value="1" required><button type="button" class="secondary" data-quantity-step="1" aria-label="Increase quantity">+</button></div>' + pickupNotice + '<label>Pickup date<input name="pickup" aria-describedby="pickupWindowNotice" type="date" min="' +
             today + '" max="' + latestDate + '" value="' + today +
             '" required></label><button type="submit"' + (allowance.remaining === 0 ? ' disabled' : '') + '>Submit reservation</button></form>');
@@ -164,28 +164,51 @@ function reservationSubmittedAt(value) {
             quantity.value = Math.max(1, Math.min(Number(quantity.max), value + Number(button.dataset.quantityStep)));
             quantity.dispatchEvent(new Event('input'));
         }));
-        const variantButtons = form.querySelectorAll('[data-variant-id]');
+        const colors = form.querySelectorAll('[data-variant-id]');
         const price = document.createElement('p');
         price.setAttribute('aria-live','polite');
         form.querySelector('button[type=submit]').before(price);
         function updatePrice() {
+            if (!selectedProduct) {
+                price.textContent = 'Select a color to see the price and available stock.';
+                return;
+            }
             const unitPrice = Number(selectedProduct.price);
             price.textContent = peso(unitPrice) + ' per unit · Total ' + peso(unitPrice * (quantity.valueAsNumber || 0));
         }
         quantity.addEventListener('input',updatePrice);
-        updatePrice();
-        if (variantButtons.length) {
-            variantButtons.forEach(button => button.onclick = () => {
-                selectedProduct = items.find(item => item.id === Number(button.dataset.variantId));
-                variantButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
-                form.elements.quantity.max = Math.min(10, remaining(selectedProduct.id));
-                if (Number(form.elements.quantity.value) > Number(form.elements.quantity.max)) {
-                    form.elements.quantity.value = form.elements.quantity.max;
-                }
-                updatePrice();
-            });
+        function syncColor() {
+            const options = reservationColors(product);
+            selectedProduct = null;
+            for (const radio of colors) {
+                const option = options.find(item => Number(item.id) === Number(radio.value));
+                const stock = option?.available ? remaining(option.id) : 0;
+                radio.disabled = stock <= 0;
+                if (radio.disabled) radio.checked = false;
+                if (radio.checked) selectedProduct = option;
+                const choice = radio.nextElementSibling;
+                choice.querySelector('small').textContent = stock > 0 ? stock + ' available' : 'Unavailable';
+                choice.querySelector('.color-sample').style.backgroundColor = swatchColor(productVariant(option));
+            }
+            const maximum = selectedProduct ? Math.min(10, remaining(selectedProduct.id)) : 10;
+            quantity.max = maximum;
+            if (quantity.valueAsNumber > maximum) quantity.value = maximum;
+            updatePrice();
         }
+        if (colors.length) {
+            colors.forEach(radio => radio.addEventListener('change',syncColor));
+            form.addEventListener('stockchange',syncColor);
+            syncColor();
+        } else updatePrice();
         bind(async data => {
+            if (colors.length) {
+                const chosen = reservationColors(product).find(option => String(option.id) === data.colorSku);
+                if (!chosen || chosen !== selectedProduct || !chosen.available ||
+                    !Number.isInteger(Number(data.quantity)) || Number(data.quantity) < 1 ||
+                    Number(data.quantity) > Math.min(10, remaining(chosen.id))) {
+                    throw new Error('Choose an available color and a quantity within its stock.');
+                }
+            }
             if (!data.pickup || data.pickup < today || data.pickup > latestDate) throw new Error(warning);
             try { await rpc('abdel_reserve', {
                 p_item: selectedProduct.id,
@@ -312,11 +335,15 @@ function reservationSubmittedAt(value) {
             let changed = false;
             for (const item of items) {
                 const current = stock.get(item.id);
-                if (!current || item.remaining === current.remaining) continue;
+                if (!current || (item.remaining === current.remaining && item.available === current.available)) continue;
+                item.available = current.available;
                 item.remaining = current.remaining;
                 changed = true;
             }
-            if (changed) render();
+            if (changed) {
+                render();
+                content.querySelector('.reservation-colors')?.form.dispatchEvent(new Event('stockchange'));
+            }
         } catch {
             // The next visible-page check can retry a failed request.
         } finally {
