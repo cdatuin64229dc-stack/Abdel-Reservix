@@ -103,12 +103,12 @@ function reservationSubmittedAt(value) {
     window.remaining=id=>ready?(items.find(p=>p.id===id)?.remaining||0):0;
     window.usedStock=id=>items.find(p=>p.id===id)?.used||0;
     window.count=()=>{};
-    const dailyLimitMessage = 'You have reached your daily limit of 5 reservations. Cancelled reservations are included in your daily limit. You may submit another reservation tomorrow.';
+    const dailyLimitMessage = 'You have reached your daily reservation limit of 5 units. You may reserve again tomorrow.';
     function allowanceCard(allowance) {
         const reset = new Intl.DateTimeFormat('en-PH', {timeZone:'Asia/Manila', dateStyle:'medium', timeStyle:'short'}).format(new Date(allowance.reset_at));
-        return '<section class="record account-record" aria-label="Daily reservation allowance"><strong>Daily reservation allowance</strong>' +
-            '<p>' + safe(allowance.used) + ' of ' + safe(allowance.limit) + ' used · ' + safe(allowance.remaining) + ' remaining</p>' +
-            '<progress aria-label="Daily reservations used" value="' + safe(allowance.used) + '" max="' + safe(allowance.limit) + '"></progress>' +
+        return '<section class="record account-record" aria-label="Daily reservation allowance"><strong>Daily reservation allowance: ' + safe(allowance.used) + '/' + safe(allowance.limit) + ' units used.</strong>' +
+            '<p>' + safe(allowance.remaining) + (allowance.remaining === 1 ? ' unit' : ' units') + ' remaining</p>' +
+            '<progress aria-label="Daily reservation units used" value="' + safe(allowance.used) + '" max="' + safe(allowance.limit) + '"></progress>' +
             '<p>Resets ' + safe(reset) + ' (Asia/Manila)</p>' +
             (allowance.remaining === 0 ? '<p role="status">' + dailyLimitMessage + '</p>' : '') + '</section>';
     }
@@ -150,8 +150,8 @@ function reservationSubmittedAt(value) {
         const pickupNotice = '<p id="pickupWindowNotice"><strong>' + safe(warning) +
             '</strong><br>Latest pickup date: ' + safe(latestLabel) + ' (Philippine time)</p>';
         show('Reserve ' + product.name, allowanceCard(allowance) + reservationPenaltyCard(penalty) + '<p>Reserving as ' + safe(user.name) +
-            '. Wait for approval before visiting the store. You can make up to five reservations per day, including cancellations. Uncollected reservations are automatically cancelled the next day.</p><form>' + variantOptions(product) + '<label for="reservationQuantity">Quantity</label><div class="reservation-quantity"><button type="button" class="secondary" data-quantity-step="-1" aria-label="Decrease quantity">−</button><input id="reservationQuantity" name="quantity" type="number" min="1" max="' +
-            limit + '" value="1" required><button type="button" class="secondary" data-quantity-step="1" aria-label="Increase quantity">+</button></div>' + pickupNotice + '<label>Pickup date<input name="pickup" aria-describedby="pickupWindowNotice" type="date" min="' +
+            '. Wait for approval before visiting the store. You can reserve up to five units per day across all products. Cancelled and rejected reservations still count. Uncollected reservations are automatically cancelled the next day.</p><form>' + variantOptions(product) + '<label for="reservationQuantity">Quantity</label><div class="reservation-quantity"><button type="button" class="secondary" data-quantity-step="-1" aria-label="Decrease quantity">−</button><input id="reservationQuantity" name="quantity" type="number" min="1" max="' +
+            Math.min(limit, allowance.remaining) + '" value="1" required><button type="button" class="secondary" data-quantity-step="1" aria-label="Increase quantity">+</button></div>' + pickupNotice + '<label>Pickup date<input name="pickup" aria-describedby="pickupWindowNotice" type="date" min="' +
             today + '" max="' + latestDate + '" value="' + today +
             '" required></label><button type="submit"' + (allowance.remaining === 0 ? ' disabled' : '') + '>Submit reservation</button></form>');
 
@@ -159,6 +159,11 @@ function reservationSubmittedAt(value) {
         const form = content.querySelector('form');
         const quantity = form.elements.quantity;
         const steps = form.querySelectorAll('[data-quantity-step]');
+        if (allowance.remaining === 0) {
+            quantity.value = '';
+            quantity.disabled = true;
+            steps.forEach(button => button.disabled = true);
+        }
         steps.forEach(button => button.addEventListener('click', () => {
             const value = quantity.valueAsNumber || 1;
             quantity.value = Math.max(1, Math.min(Number(quantity.max), value + Number(button.dataset.quantityStep)));
@@ -176,7 +181,10 @@ function reservationSubmittedAt(value) {
             const unitPrice = Number(selectedProduct.price);
             price.textContent = peso(unitPrice) + ' per unit · Total ' + peso(unitPrice * (quantity.valueAsNumber || 0));
         }
-        quantity.addEventListener('input',updatePrice);
+        quantity.addEventListener('input', () => {
+            if (quantity.valueAsNumber > Number(quantity.max)) quantity.value = quantity.max;
+            updatePrice();
+        });
         function syncColor() {
             const options = reservationColors(product);
             selectedProduct = null;
@@ -190,7 +198,7 @@ function reservationSubmittedAt(value) {
                 choice.querySelector('small').textContent = stock > 0 ? stock + ' available' : 'Unavailable';
                 choice.querySelector('.color-sample').style.backgroundColor = swatchColor(productVariant(option));
             }
-            const maximum = selectedProduct ? Math.min(10, remaining(selectedProduct.id)) : 10;
+            const maximum = Math.min(allowance.remaining, selectedProduct ? remaining(selectedProduct.id) : 10);
             quantity.max = maximum;
             if (quantity.valueAsNumber > maximum) quantity.value = maximum;
             updatePrice();
@@ -201,6 +209,8 @@ function reservationSubmittedAt(value) {
             syncColor();
         } else updatePrice();
         bind(async data => {
+            if (!allowance.remaining) throw new Error(dailyLimitMessage);
+            if (Number(data.quantity) > allowance.remaining) throw new Error('Quantity exceeds your remaining daily allowance.');
             if (colors.length) {
                 const chosen = reservationColors(product).find(option => String(option.id) === data.colorSku);
                 if (!chosen || chosen !== selectedProduct || !chosen.available ||
@@ -217,8 +227,8 @@ function reservationSubmittedAt(value) {
                 p_quoted_price: Number(selectedProduct.price)
             }); } catch (error) {
                 const current = await rpc('abdel_reservation_allowance').catch(() => null);
-                if (current?.remaining === 0 && user?.id === accountId) {
-                    await reserve(selectedProduct.id);
+                if (current && current.remaining !== allowance.remaining && user?.id === accountId && form.isConnected) {
+                    await reserve(id);
                     return;
                 }
                 throw error;
@@ -226,14 +236,17 @@ function reservationSubmittedAt(value) {
             await refresh();
             await showReservations();
         });
+        refreshAtReset(allowance, form, accountId, () => reserve(id));
+    };
+    function refreshAtReset(allowance, view, accountId, reload) {
         const delay = new Date(allowance.reset_at).getTime() - Date.now();
-        if (allowance.remaining === 0 && delay > 0 && delay < 86460000) {
+        if (delay > 0 && delay < 86460000) {
             const timer = setTimeout(() => {
-                if (dialog.open && form.isConnected && user?.id === accountId) reserve(id);
+                if (dialog.open && view.isConnected && user?.id === accountId) reload();
             }, delay + 1000);
             dialog.addEventListener('close', () => clearTimeout(timer), {once:true});
         }
-    };
+    }
     function reservationRows(rows,admin=false){return rows.map(r=>{ const product = items.find(p=>Number(p.id)===Number(r.item)); const variant = productVariant(product); return `<div class="record account-record"><div class="account-record-heading"><strong>${safe(product?.name||r.productName||'Product')}</strong><span class="status" data-reservation-status="${safe(r.status)}">${safe(r.status === 'Collected' ? 'Received' : r.status)}</span></div><dl class="account-record-facts">${variant ? `<div><dt>Color</dt><dd>${safe(variant)}</dd></div>` : ''}<div><dt>Quantity</dt><dd>${safe(r.quantity)}</dd></div><div><dt>Submitted</dt><dd>${safe(reservationSubmittedAt(r.created_at))}</dd></div><div><dt>Pickup date</dt><dd>${safe(r.pickup)}</dd></div></dl><p class="account-reference">Ref <span title="${safe(r.id)}">${safe(product?.sku || r.productName || 'Product')} | ${safe(String(r.id).slice(-8))}</span></p>${["Pending", "Approved"].includes(r.status) && r.pickup ? `<p><strong>Pickup deadline:</strong> ${safe(r.pickup)}. Automatically cancelled the next day if uncollected.</p>` : ""}${admin&&r.status==='Pending'?`<button data-reservation="${safe(r.id)}" data-status="Approved">Approve</button><button class="secondary" data-reservation="${safe(r.id)}" data-status="Rejected">Reject</button>`:''}${admin&&r.status==='Approved'?`<button data-reservation="${safe(r.id)}" data-status="Collected">Mark collected</button>`:''}${['Pending','Approved'].includes(r.status)?`<button class="secondary" data-reservation="${safe(r.id)}" data-status="Cancelled">Cancel reservation</button>`:''}</div>`;}).join('')||'<p>No reservations yet.</p>';}
     function reservationButtons(admin) {
         content.querySelectorAll('[data-reservation]').forEach(button => {
@@ -276,6 +289,7 @@ function reservationSubmittedAt(value) {
                     '<button type="button" class="secondary" data-reservation-view="' + status + '">' + status + '</button>'
                 ).join('') + '</div><div id="customerReservationRows" aria-live="polite"></div></div>');
             const list = document.getElementById('customerReservationRows');
+            refreshAtReset(allowance, list, accountId, showReservations);
             const buttons = content.querySelectorAll('[data-reservation-view]');
             function select(status) {
                 buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.reservationView === status)));
