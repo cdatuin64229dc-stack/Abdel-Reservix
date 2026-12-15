@@ -231,7 +231,7 @@ body .sku-inventory .sku-icon:disabled { background: #d8e2ee; color: #475b76; op
     .cashier-workspace .sku-filters { grid-template-columns: minmax(0,1fr); }
 }
 body .sku-inventory dialog[open]:has(.cashier-workspace) { padding-block: 0 14px; max-height: 94dvh; }
-body .sku-inventory dialog[open]:has(.cashier-workspace) .sku-dialog-header { background: #202226; border-radius: 0; }
+body .sku-inventory dialog[open]:has(.cashier-workspace) .sku-dialog-header { background: var(--theme-panel); border-radius: 0; }
 .cashier-workspace .cashier-options { max-height: clamp(185px,32dvh,300px); gap: 6px; }
 .cashier-workspace .cashier-options button { min-height: 44px; padding: 9px 12px; }
 .cashier-workspace .cashier-quantity button { flex-basis: 44px; }
