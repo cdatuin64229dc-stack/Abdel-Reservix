@@ -125,6 +125,12 @@ try {
     check(await evaluate("adminMock.rows[3].status==='Cancelled'"), 'Cancellation failed.');
     await evaluate("openAdminTab('inventory')");
     check(await evaluate("!document.getElementById('adminInventoryForm') && !!document.querySelector('.sku-table')"), 'Only the SKU inventory is shown.');
+    check(await evaluate("!document.querySelector('.sku-actions').textContent.includes('Quick Stock Out')"), 'Inventory toolbar has no duplicate Quick Stock Out button.');
+    await evaluate("document.querySelector('[aria-label=\"Edit SKU for TEST-1\"]').click()");
+    await until("!!document.querySelector('.sku-inventory dialog form input[name=stock]')");
+    await evaluate("document.querySelector('[data-editor-stock-out]').click()");
+    check(await evaluate("document.querySelector('.cashier-workspace input[name=search]')?.value==='TEST-1'"), 'Edit product opens Quick Stock Out for the selected SKU.');
+    await evaluate("document.querySelector('.sku-inventory dialog').close()");
     await evaluate("document.querySelector('[aria-label=\"Edit SKU for TEST-1\"]').click()");
     await until("!!document.querySelector('.sku-inventory dialog form input[name=stock]')");
     await evaluate("const stock=document.querySelector('.sku-inventory dialog input[name=stock]');stock.value='20';stock.form.requestSubmit()");

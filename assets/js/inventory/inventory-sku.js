@@ -309,6 +309,16 @@
                     await refresh();
                 },'Save stock quantity');
                 editor.append(stockForm);
+                let edited = false;
+                editor.addEventListener('input', () => { edited = true; });
+                const stockOut = button('Quick Stock Out', () => {
+                    if (editor.querySelector('button[type=submit]:disabled')) return;
+                    if (edited && !window.confirm('Discard unsaved edits and open Quick Stock Out?')) return;
+                    quickOut(product);
+                });
+                stockOut.disabled = stockStatus(product)[0] === 'out';
+                stockOut.dataset.editorStockOut = '';
+                editor.prepend(stockOut);
             }
             show(product ? 'Edit SKU and product' : 'Add product',editor);
         }
@@ -500,10 +510,9 @@
         async function refreshCashier(message) {
             try {
                 await refresh();
-                const reopen = host.querySelector('[data-quick-stock-out]');
-                if (reopen && !panel.isConnected) {
-                    reopen.dataset.message = message;
-                    reopen.click();
+                const refreshedPanel = host.querySelector('.sku-inventory');
+                if (refreshedPanel && !panel.isConnected) {
+                    refreshedPanel.dispatchEvent(new CustomEvent('reopen-stock-out', { detail: message }));
                     return;
                 }
             } catch (error) {
@@ -632,12 +641,8 @@
         const toolbar = make('div');
         toolbar.className = 'sku-actions';
         const run = operation => () => Promise.resolve(operation()).catch(error => { status.textContent = error.message; });
-        const openCashier = button('Quick Stock Out',() => {
-            quickOut(null,openCashier.dataset.message || '');
-            delete openCashier.dataset.message;
-        });
-        openCashier.dataset.quickStockOut = '';
-        toolbar.append(openCashier,button('Add product',run(() => editProduct())),
+        panel.addEventListener('reopen-stock-out', event => quickOut(null, event.detail));
+        toolbar.append(button('Add product',run(() => editProduct())),
             button('Manage prefixes',run(editCategories)));
         const availabilityBar = make('div');
         availabilityBar.className = 'sku-availability-bar';
