@@ -183,7 +183,7 @@ body .how-actions .how-help:hover { background: #245b96; color: #fff; }
 #products .empty { border: var(--ui-border); border-radius: 12px; }
 /* Reservation guide, store visit and contact */
 .store-support { padding-top: clamp(24px, 3cqi, 40px); }
-#support-title { margin: 0; }
+#support-title { margin: 0; color: #194578; }
 .store-support h3 { margin: 0; font-size: clamp(1.2rem, 2.2cqi, 1.5rem); line-height: 1.25; }
 .store-support .how { padding-top: 18px; }
 #shop-location {
@@ -436,17 +436,17 @@ body #dialogContent button.auth-text:hover { background: var(--theme-raised); }
 
 /* Continue each section background through the storefront gutters. */
 .customer-content .hero,
-.store-support > :is(.how, #shop-location, .about) { --section-bg: #fff; }
+.customer-content .store-support { --section-bg: #fff; }
 .customer-content .benefits { --section-bg: #193b65; }
 html:has(.customer-layout), body:has(.customer-layout), .customer-content { background-color: #194578; }
 .customer-content .catalog { --section-bg: #194578; }
-#catalog .heading :is(h2, p), #support-title { color: #fff; }
-:is(.customer-content main > :is(.hero, .benefits, .catalog), .store-support > :is(.how, #shop-location, .about)) {
+#catalog .heading :is(h2, p) { color: #fff; }
+.customer-content main > :is(.hero, .benefits, .catalog, .store-support) {
     background-color: var(--section-bg);
     position: relative;
     isolation: isolate;
 }
-:is(.customer-content main > :is(.hero, .benefits, .catalog), .store-support > :is(.how, #shop-location, .about))::before {
+.customer-content main > :is(.hero, .benefits, .catalog, .store-support)::before {
     content: "";
     position: absolute;
     inset: 0;
