@@ -112,7 +112,7 @@ body .admin-table td small { font-size: .82rem; color: var(--ui-soft); line-heig
 }
 .pickup-calendar-grid > span { font-size: .84rem; padding-block: 4px; }
 body .pickup-calendar-grid button { min-height: 44px; font-size: .92rem; padding: 5px 2px; }
-body .pickup-calendar-grid button:not([aria-pressed=true]):not(:has(small)) { background: var(--theme-page); color: #fff; border-color: var(--theme-line); }
+body .pickup-calendar-grid button:not([aria-pressed=true]):not(:has(small)) { background: var(--theme-page); color: var(--theme-text); border-color: var(--theme-line); }
 body .pickup-calendar-grid button:not([aria-pressed=true]):hover { background: #245b96; color: #fff; }
 .pickup-calendar-grid small { font-size: .73rem; line-height: 1.2; }
 .pickup-calendar-details { border-color: var(--theme-line); }
@@ -120,7 +120,7 @@ body .pickup-calendar-grid button:not([aria-pressed=true]):hover { background: #
 body .pickup-calendar-entry { background: var(--theme-page); border-color: var(--theme-line); }
 body .pickup-entry-facts dt { font-size: .85rem; color: var(--ui-soft); }
 .pickup-entry-facts dd { font-size: .94rem; }
-.pickup-entry-actions button:not(.pickup-entry-primary) { background: transparent; color: #fff; }
+.pickup-entry-actions button:not(.pickup-entry-primary) { background: transparent; color: var(--theme-text); }
 @media (min-width: 1250px) {
     .pickup-calendar { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); column-gap: 22px; }
     .pickup-calendar > * { grid-column: 1; }
@@ -140,7 +140,7 @@ body .pickup-entry-facts dt { font-size: .85rem; color: var(--ui-soft); }
 .sku-inventory, .admin-panel:has(> #reportTotals), .admin-panel:has(> #reportGraphs), .customer-penalties { padding: var(--ui-gap); }
 .sku-inventory > h3, .admin-panel > h2 { margin: 0 0 14px; }
 .sku-actions button { font-size: .91rem; }
-body .sku-actions button:nth-child(3) { background: var(--theme-page); color: #fff; border: var(--ui-border); }
+body .sku-actions button:nth-child(3) { background: var(--theme-page); color: var(--theme-text); border: var(--ui-border); }
 .sku-inventory .sku-filters label { font-size: .88rem; min-width: 0; }
 .sku-results { border-color: var(--theme-line); max-height: min(65dvh,740px); }
 .sku-count { margin: 5px 0 12px; }
@@ -255,7 +255,19 @@ body .sku-inventory dialog[open]:has(.cashier-workspace) .sku-dialog-header { ba
 
 /* Reports and customer records */
 .admin-panel + .admin-panel:has(> #reportGraphs) { margin-top: var(--ui-gap); }
-#reportTotals .admin-stat { background: var(--theme-page); }
+#adminContent .admin-stat {
+    color: #194578;
+    background: #fff;
+    border-color: #c5dcf6;
+    box-shadow: 0 2px 6px rgb(25 59 101 / 8%);
+}
+body .admin-stat :is(.admin-stat-label,strong,small) { color: #194578; }
+body .admin-panel-heading, body .pickup-calendar-entry,
+body .customer-penalty-detail li { background-color: var(--theme-raised); }
+body .admin-table thead th, body .sku-table thead th {
+    background-color: #194578;
+    color: #fff;
+}
 #reportTotals strong { font-size: clamp(1.25rem,2vw,1.85rem); }
 #reportStatuses th { background: transparent; text-transform: none; font-size: .92rem; }
 #reportStatuses :is(th,td) { padding-block: 9px; border-bottom: var(--ui-border); }
@@ -287,9 +299,9 @@ body .sku-inventory dialog[open]:has(.cashier-workspace) .sku-dialog-header { ba
         transform-origin: right center;
     }
 }
-.customer-penalties > form { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-block: 12px 20px; }
-.customer-penalties > form > * { width: auto; margin: 0; }
-.customer-penalties > form input { display: block; }
+.store-settings > form { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-block: 12px 20px; }
+.store-settings > form > * { width: auto; margin: 0; }
+.store-settings > form input { display: block; }
 .customer-penalties > input { width: min(100%,460px); }
 .customer-penalties > .admin-table-scroll { border-radius: 8px; margin-top: 12px; }
 .customer-penalties .admin-table :is(td,th) { padding-inline: 9px; }
@@ -297,7 +309,7 @@ body .sku-inventory dialog[open]:has(.cashier-workspace) .sku-dialog-header { ba
 .customer-penalties .admin-table button { min-width: 110px; }
 .customer-penalties .admin-table tr td:first-child { max-width: 235px; }
 .customer-penalties dialog form h2 { margin: 20px 0 12px; font-size: 1.4rem; }
-.customer-penalties dialog form button[type=button] { background: transparent; border: var(--ui-border); color: #fff; margin-top: 10px; }
+.customer-penalties dialog form button[type=button] { background: transparent; border: var(--ui-border); color: var(--theme-text); margin-top: 10px; }
 .customer-penalty-detail li { font-size: .95rem; }
 @container (max-width: 850px) {
     #reportGraphs:not([hidden]) { grid-template-columns: minmax(0,1fr); }
@@ -360,3 +372,115 @@ body .admin-gate { margin-block: clamp(22px,7vh,80px); padding: clamp(20px,4vw,3
     .pickup-calendar-header strong { font-size: .85rem; }
     .pickup-calendar-grid button[aria-current] small:first-child { font-size: .61rem; }
 }
+
+/* Admin overview spacing and navigation clarity */
+.admin-navigation button { min-height: 44px; }
+.admin-navigation button:focus-visible { outline: 3px solid #b8d8ff; outline-offset: 2px; }
+.admin-stat { min-width: 0; }
+.admin-panel-heading { gap: 16px; }
+@media (max-width: 700px) { .admin-navigation button { min-height: 44px; } .admin-panel-heading { flex-wrap: wrap; } }
+
+/* Keep list filters distinct from the pickup schedule. */
+.reservation-list-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 22px 0 12px;
+}
+.reservation-list-heading h2 { margin: 0; font-size: 1.2rem; }
+.reservation-list-heading span { font-size: .9rem; }
+.admin-toolbar.reservation-filters { align-items: end; }
+.reservation-filters label { display: grid; gap: 6px; flex: 1 1 185px; min-width: 0; margin: 0; }
+.reservation-filters label:first-child { flex: 3 1 290px; }
+.admin-toolbar.reservation-filters :is(input,select) { width: 100%; min-width: 0; min-height: 44px; }
+.pickup-calendar-header button { min-height: 44px; }
+
+.customer-penalties > h3, .customer-penalty-detail h4 {
+    margin: 18px 0 10px;
+    font-size: 1rem;
+}
+.store-settings > form {
+    border-bottom: var(--ui-border);
+    padding-bottom: 16px;
+}
+.customer-penalties :is(.customer-penalty-detail, dialog) header {
+    background: var(--theme-page);
+    border: var(--ui-border);
+    padding: 14px;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+.customer-penalties header :is(h3,p) { margin: 0 0 6px; }
+.customer-penalty-detail .table-actions button { min-height: 44px; }
+@media (max-width: 540px) {
+    .store-settings > form > :is(label,button),
+    .customer-penalty-detail .table-actions button { width: 100%; }
+}
+
+.report-scope { margin: 0 0 16px; line-height: 1.5; font-size: .92rem; }
+#reportMessage:empty { margin: 0; }
+#reportTotals strong { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.report-breakdown { margin-top: var(--ui-gap); border-top: var(--ui-border); }
+.report-breakdown h3 { margin: 16px 0 10px; }
+.report-breakdown .admin-table td { font-variant-numeric: tabular-nums; }
+
+.store-settings { padding: var(--ui-gap); }
+.store-settings > form input { max-width: 100%; margin-top: 6px; }
+.store-settings > form button { min-height: 44px; }
+@media (max-width: 700px) {
+    .admin-navigation [data-admin-tab="settings"] { grid-column: 1 / -1; }
+}
+
+/* Expanded history spans the customer table and the mobile card grid. */
+.customer-penalties .admin-table tr.customer-history-row > td:first-child {
+    max-width: none;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+.customer-history-row .customer-penalty-detail:not(:empty) { margin: 0; }
+.customer-history-row .customer-penalty-detail small { white-space: normal; }
+
+/* Light background for the expanded customer record only. */
+.customer-penalties .customer-history-row .customer-penalty-detail:not(:empty) {
+    background: var(--theme-panel);
+    color: #193b65;
+    border-color: #c4d8ee;
+}
+.customer-history-row .customer-penalty-detail :is(h4,p,li,li strong,li span,li small) {
+    color: #193b65;
+}
+.customer-history-row .customer-penalty-detail li {
+    background: var(--theme-panel);
+    border-color: #c4d8ee;
+}
+.customer-penalties .customer-history-row .customer-penalty-detail :is(header,button) {
+    background: #19457a;
+    border-color: #19457a;
+    color: #fff;
+}
+.customer-history-row .customer-penalty-detail header :is(h3,p,strong) { color: #fff; }
+.customer-penalties .customer-history-row .customer-penalty-detail button:hover { background: #245b96; }
+.customer-history-row .customer-penalty-detail button:focus-visible { outline: 3px solid #245b96; outline-offset: 2px; }
+
+/* Navy workspace with white content panels. */
+#adminShell .admin-workspace,
+#adminShell .admin-main, body.admin-page, body.admin-page:has(> .admin-gate:not([hidden])) { background-color: #194578; }
+#adminShell .admin-main .admin-heading :is(h1,p) { color: #fff; }
+#adminShell .reservation-list-heading :is(h2,span),
+#adminShell .reservation-filters label { color: #fff; }
+
+.cashier-result strong { color: #a12619; }
+.cashier-result span { color: #17613a; }
+
+
+
+#adminShell .admin-topbar { background-color: #0e294c; }
+#adminMessage { background-color: #fff; }
+body .cashier-workspace .cashier-options button:is(:hover,.active) { background-color: #245b96; color: #fff; }
+body .cashier-workspace button:disabled { background-color: #d8e2ee; color: #364f70; }
+body .sku-inventory .sku-icon:enabled, body .sku-actions button:enabled { background-color: #194578; color: #fff; }
+body .sku-inventory .sku-icon:enabled:hover, body .sku-actions button:enabled:hover { background-color: #245b96; }

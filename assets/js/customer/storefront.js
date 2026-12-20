@@ -28,13 +28,16 @@ items.push(...photographedCatalog.map(product => ({ ...product })));
             const filtered = items.filter(p => (selected === "All" || p.category === selected) && (p.name + " " + p.description).toLowerCase().includes(term));
             document.getElementById("products").innerHTML = filtered.map(p => `
 <article class="card">
-<div class="image"><span class="badge">${p.available ? "● Available" : "○ Unavailable"}</span>${productVisual(p)}</div>
+<div class="image">${productVisual(p)}</div>
 <div class="card-body">
 <span class="category">${p.category === "Lighting" ? "Lights" : p.category}</span>
 <h3>${escapeHTML(p.name)}</h3>${productVariant(p) ? '<p class="product-color">Color: ' + escapeHTML(productVariant(p)) + '</p>' : ''}<p class="product-description">${escapeHTML(p.description)}</p>
-<div class="price">${peso(p.price)}</div>
+<div class="product-summary">
+    <div class="price">${peso(p.price)}</div>
+    <span class="badge">${p.available ? "● Available" : "○ Unavailable"}</span>
+</div>
 <button onclick="details(${p.id})">View product ↗</button>
-</div></article>`).join("") || '<p class="empty">No matching products found.</p>';
+</div></article>`).join("") || '<p class="empty">No matching products. Try another search or category.</p>';
             document.querySelectorAll(".filters button").forEach(b => {
                 b.classList.toggle("active", b.dataset.category === selected);
                 b.setAttribute("aria-pressed", b.dataset.category === selected);

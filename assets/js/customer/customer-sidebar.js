@@ -1,4 +1,20 @@
 (() => {
+    const help = document.querySelector('.store-help');
+    if (help) {
+        document.addEventListener('click', event => {
+            if (!help.contains(event.target) || event.target.closest('a')) help.open = false;
+        });
+        document.addEventListener('focusin', event => {
+            if (!help.contains(event.target)) help.open = false;
+        });
+        help.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && help.open) {
+                help.open = false;
+                help.querySelector('summary').focus();
+            }
+        });
+    }
+
     const sidebar=document.querySelector('.customer-sidebar');
     const toggle=document.getElementById('customerMenuToggle');
     const links=[...sidebar.querySelectorAll('.customer-nav button,.customer-nav a')];

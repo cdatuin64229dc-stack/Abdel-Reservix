@@ -638,7 +638,12 @@
         });
         openCashier.dataset.quickStockOut = '';
         toolbar.append(openCashier,button('Add product',run(() => editProduct())),
-            button('Manage prefixes',run(editCategories)),saveAvailability);
+            button('Manage prefixes',run(editCategories)));
+        const availabilityBar = make('div');
+        availabilityBar.className = 'sku-availability-bar';
+        const availabilityInfo = make('div');
+        availabilityInfo.append(count,make('small','Check products to accept reservations, then save your changes.'));
+        availabilityBar.append(availabilityInfo,saveAvailability);
         function stockStatus(product) {
             if (Number(product.remaining) <= 0) return ['out','Out of Stock'];
             if (Number(product.remaining) <= Number(product.low_stock_threshold ?? 5)) return ['low','Low Stock'];
@@ -722,7 +727,7 @@
         }
         search.oninput = categoryFilter.onchange = stockFilter.onchange = updateTable;
         panel.prepend(heading,toolbar,status);
-        panel.append(filters,count,found,dialog);
+        panel.append(filters,availabilityBar,found,dialog);
         host.prepend(panel);
         updateTable();
     };

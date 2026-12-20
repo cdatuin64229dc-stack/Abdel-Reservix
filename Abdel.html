@@ -27,16 +27,23 @@
 
 <body>
     <header>
-        <nav>
+        <nav aria-label="Main navigation">
             <a class="logo" href="#">Abdel Dry Goods <small>Online Reservation</small></a>
             <div class="store-nav-links">
-                <a href="#how">How it works</a>
-                <a href="#catalog">Store</a>
-                <a href="#shop-location">Shop location</a>
-                <a href="#about">About us</a>
+                <a href="#">Home</a>
+                <a href="#catalog">Products</a>
+                <details class="store-help">
+                    <summary>Help &amp; Support</summary>
+                    <div class="store-help-links">
+                        <a href="#how">How it works</a>
+                        <a href="#shop-location">Shop location</a>
+                        <a href="#about">About us</a>
+                        <a href="#contact-abdel">Contact Abdel</a>
+                    </div>
+                </details>
             </div>
             <div class="store-nav-actions">
-                <button type="button" data-page-action="ask-question">Inquiry</button>
+                <button type="button" data-page-action="ask-question">Messages</button>
                 <button data-page-action="my-reservations">My reservations <span id="count"></span></button>
                 <button id="storeAccountButton" type="button">Sign in</button>
                 <button type="button" class="nav-notifications" data-page-action="notifications" aria-label="Notifications" title="Notifications"><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4l-2 4ZM10 20q2 3 4 0M12 2v1"/></svg></span><small id="customerNotificationCount" aria-label="0 unread notifications"></small></button>
@@ -47,9 +54,9 @@
     <div class="customer-layout">
         <aside class="customer-sidebar" aria-label="Customer dashboard navigation">
             <button class="customer-menu-toggle" id="customerMenuToggle" type="button" aria-expanded="false"
-                aria-controls="customerMenu">☰ Customer menu</button>
+                aria-controls="customerMenu">☰ Product categories</button>
             <div id="customerMenu" class="customer-menu">
-                <span class="customer-menu-heading">YOUR STORE</span>
+                <span class="customer-menu-heading">PRODUCT CATEGORIES</span>
                 <nav class="customer-nav" aria-label="Customer categories">
                     <button type="button" class="active" data-category="All" aria-current="page"><span
                             aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></span> All products</button>
@@ -99,135 +106,120 @@
                     </div>
                 </div>
 
-                <section class="how" id="how">
-                    <div class="container">
-                        <div class="eyebrow">A little guidance before your first visit</div>
-                        <h2>Your first reservation, step by step.</h2>
-                        <p class="how-intro">See exactly where to click and what happens next. Watch the walkthrough, or
-                            choose a
-                            step to jump straight to it.</p>
-                        <div class="how-layout">
-                            <div>
-                                <figure class="walkthrough">
-                                    <div class="walkthrough-bar"><strong><span class="walkthrough-dot"
-                                                aria-hidden="true"></span>See
-                                            it in action</strong><span>46 seconds · Captioned</span></div>
-                                    <video id="howVideo" controls playsinline preload="metadata"
-                                        poster="assets/images/walkthrough-poster.jpg?v=storefront"
-                                        aria-label="How to reserve an item at Abdel Dry Goods"
-                                        aria-describedby="howVideoDescription">
-                                        <source src="assets/video/reservation-walkthrough.webm?v=storefront" type="video/webm">
-                                        <track src="assets/video/reservation-walkthrough.en.vtt?v=storefront" kind="captions"
-                                            srclang="en" label="English" default>
-                                        Your browser does not support this video. Follow the four steps below.
-                                    </video>
-                                    <figcaption id="howVideoDescription">Follow a sample phone case reservation through sign-in, approval, and pickup.</figcaption>
-                                </figure>
-                                <p id="howVideoMessage" role="status" hidden></p>
-                            </div>
-                            <div>
-                                <ol class="how-steps" aria-label="Walkthrough chapters">
-                                    <li><button class="how-step" type="button" data-video-time="0"
-                                            aria-controls="howVideo"><span class="how-step-number"
-                                                aria-hidden="true">01</span><span class="how-step-copy"><span
-                                                    class="how-step-title">Find your item <span
-                                                        class="how-step-time">0:00</span></span><span
-                                                    class="how-step-description">Search or filter the catalog. Check the
-                                                    price and
-                                                    stock, then select <strong>View product</strong>.</span></span></button>
-                                    </li>
-                                    <li><button class="how-step" type="button" data-video-time="10"
-                                            aria-controls="howVideo"><span class="how-step-number"
-                                                aria-hidden="true">02</span><span class="how-step-copy"><span
-                                                    class="how-step-title">Send your request <span
-                                                        class="how-step-time">0:10</span></span><span
-                                                    class="how-step-description">Sign in with a verified account.
-                                                    Choose your quantity and pickup date, then select
-                                                    <strong>Submit reservation</strong>.</span></span></button></li>
-                                    <li><button class="how-step" type="button" data-video-time="28"
-                                            aria-controls="howVideo"><span class="how-step-number"
-                                                aria-hidden="true">03</span><span class="how-step-copy"><span
-                                                    class="how-step-title">Wait for approval <span
-                                                        class="how-step-time">0:28</span></span><span
-                                                    class="how-step-description">Check <strong>My reservations</strong> for
-                                                    your
-                                                    reference and status. Wait for <strong>Approved</strong> before
-                                                    traveling.</span></span></button></li>
-                                    <li><button class="how-step" type="button" data-video-time="40"
-                                            aria-controls="howVideo"><span class="how-step-number"
-                                                aria-hidden="true">04</span><span class="how-step-copy"><span
-                                                    class="how-step-title">Visit, pay, and collect <span
-                                                        class="how-step-time">0:40</span></span><span
-                                                    class="how-step-description">Visit on your pickup date, inspect your
-                                                    item, and
-                                                    pay in store. After pickup, your reservation appears under
-                                                    <strong>Received</strong>.</span></span></button></li>
-                                </ol>
-                                <div class="how-actions"><a href="#catalog" class="button">Try a reservation ↗</a><button
-                                        type="button" class="how-help" data-page-action="ask-question">Ask a question</button></div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="catalog" id="catalog">
+                <section class="catalog" id="catalog" aria-labelledby="products-title">
                     <div class="heading">
-
-                <div>
-                    <div class="eyebrow">Everyday essentials</div>
-                    <h2>A little of everything you need.</h2>
-                </div>
-                        <input id="search" type="search" placeholder="Search products…" aria-label="Search products">
+                        <div>
+                            <h2 id="products-title">Products</h2>
+                            <p class="page-style-2">Sample catalog · Prices in Philippine pesos (₱)</p>
+                        </div>
+                        <input id="search" aria-controls="products" type="search" placeholder="Search products…" aria-label="Search products">
                     </div>
-                    <div class="filters" id="filters"></div>
-                    <p class="page-style-2">Sample catalog · Prices in Philippine pesos (₱)</p>
+                    <div class="filters" id="filters" role="group" aria-label="Filter products by category"></div>
                     <div class="grid" id="products"></div>
                 </section>
-            </main>
 
-
-            <main>
-                <section class="page-style-5" id="shop-location" aria-labelledby="shop-location-title"
-                   >
-                    <h2 id="shop-location-title">Shop location</h2>
-                    <p>HF4C+5J4, Poblacion, Santa Maria, Davao Occidental</p>
-                    <iframe class="page-style-6" title="Map of Abdel Dry Goods Trading"
-                        src="https://maps.google.com/maps?q=HF4C%2B5J4%2C%20Poblacion%2C%20Santa%20Maria%2C%20Davao%20Occidental&amp;z=17&amp;output=embed"
-                        loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
-                       
-                        allowfullscreen></iframe>
-                    <a class="button"
-                        href="https://www.google.com/maps/dir/?api=1&amp;destination=HF4C%2B5J4%2C%20Poblacion%2C%20Santa%20Maria%2C%20Davao%20Occidental"
-                        target="_blank" rel="noopener noreferrer">Get directions</a>
-                    <a class="button secondary"
-                        href="https://www.google.com/maps/search/?api=1&amp;query=HF4C%2B5J4%2C%20Poblacion%2C%20Santa%20Maria%2C%20Davao%20Occidental"
-                        target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
-                </section>
-            </main>
-
-            <main>
-                <section class="about" id="about">
-                    <div class="about-box">
-                        <div class="page-style-3 eyebrow">Serving communities since 2019</div>
-                        <h2>A local store.<br>A closer connection.</h2>
-                        <p>Abdel Dry Goods started with mobile phones and accessories, then expanded into radios,
-                            Bluetooth
-                            speakers, and lighting equipment.</p>
-                        <p>The proposed system helps customers from distant, mountainous, and coastal communities check
-                            items
-                            before traveling.</p>
-                    </div>
-                    <div>
-                        <div class="eyebrow">Here to help</div>
-                        <h2>Questions before your trip?</h2>
-                        <p>Ask about products or minor mobile phone repairs, including rebooting, LCD replacement, and
-                            basic
-                            troubleshooting.</p>
-                        <button data-page-action="ask-question">Contact Abdel</button>
-                        <p class="page-style-4">In-store payment and pickup only. Online payments and home delivery
-                            are
-                            outside the proposal scope.</p>
-                    </div>
+                <section class="store-support" aria-labelledby="support-title">
+                    <h2 id="support-title">Help &amp; Support</h2>
+                    <section class="how" id="how" aria-labelledby="how-title">
+                        <div class="container">
+                            <h3 id="how-title">How to reserve an item</h3>
+                            <p class="how-intro">Watch the walkthrough or select a step to jump to that part of the video.</p>
+                            <div class="how-layout">
+                                <div>
+                                    <figure class="walkthrough">
+                                        <div class="walkthrough-bar"><strong><span class="walkthrough-dot"
+                                                    aria-hidden="true"></span>See
+                                                it in action</strong><span>46 seconds · Captioned</span></div>
+                                        <video id="howVideo" controls playsinline preload="metadata"
+                                            poster="assets/images/walkthrough-poster.jpg?v=storefront"
+                                            aria-label="How to reserve an item at Abdel Dry Goods"
+                                            aria-describedby="howVideoDescription">
+                                            <source src="assets/video/reservation-walkthrough.webm?v=storefront" type="video/webm">
+                                            <track src="assets/video/reservation-walkthrough.en.vtt?v=storefront" kind="captions"
+                                                srclang="en" label="English" default>
+                                            Your browser does not support this video. Follow the four steps below.
+                                        </video>
+                                        <figcaption id="howVideoDescription">Follow a sample phone case reservation through sign-in, approval, and pickup.</figcaption>
+                                    </figure>
+                                    <p id="howVideoMessage" role="status" hidden></p>
+                                </div>
+                                <div>
+                                    <ol class="how-steps" aria-label="Walkthrough chapters">
+                                        <li><button class="how-step" type="button" data-video-time="0"
+                                                aria-controls="howVideo"><span class="how-step-number"
+                                                    aria-hidden="true">01</span><span class="how-step-copy"><span
+                                                        class="how-step-title">Find your item <span
+                                                            class="how-step-time">0:00</span></span><span
+                                                        class="how-step-description">Search or filter the catalog. Check the
+                                                        price and
+                                                        stock, then select <strong>View product</strong>.</span></span></button>
+                                        </li>
+                                        <li><button class="how-step" type="button" data-video-time="10"
+                                                aria-controls="howVideo"><span class="how-step-number"
+                                                    aria-hidden="true">02</span><span class="how-step-copy"><span
+                                                        class="how-step-title">Send your request <span
+                                                            class="how-step-time">0:10</span></span><span
+                                                        class="how-step-description">Sign in with a verified account.
+                                                        Choose your quantity and pickup date, then select
+                                                        <strong>Submit reservation</strong>.</span></span></button></li>
+                                        <li><button class="how-step" type="button" data-video-time="28"
+                                                aria-controls="howVideo"><span class="how-step-number"
+                                                    aria-hidden="true">03</span><span class="how-step-copy"><span
+                                                        class="how-step-title">Wait for approval <span
+                                                            class="how-step-time">0:28</span></span><span
+                                                        class="how-step-description">Check <strong>My reservations</strong> for
+                                                        your
+                                                        reference and status. Wait for <strong>Approved</strong> before
+                                                        traveling.</span></span></button></li>
+                                        <li><button class="how-step" type="button" data-video-time="40"
+                                                aria-controls="howVideo"><span class="how-step-number"
+                                                    aria-hidden="true">04</span><span class="how-step-copy"><span
+                                                        class="how-step-title">Visit, pay, and collect <span
+                                                            class="how-step-time">0:40</span></span><span
+                                                        class="how-step-description">Visit on your pickup date, inspect your
+                                                        item, and
+                                                        pay in store. After pickup, your reservation appears under
+                                                        <strong>Received</strong>.</span></span></button></li>
+                                    </ol>
+                                    <div class="how-actions"><a href="#catalog" class="button">Try a reservation ↗</a><button
+                                            type="button" class="how-help" data-page-action="ask-question">Ask a question</button></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="page-style-5" id="shop-location" aria-labelledby="shop-location-title">
+                        <div class="visit-details">
+                            <h3 id="shop-location-title">Shop location</h3>
+                            <p>HF4C+5J4, Poblacion, Santa Maria, Davao Occidental</p>
+                            <div class="direction-actions">
+                                <a class="button"
+                                    href="https://www.google.com/maps/dir/?api=1&amp;destination=HF4C%2B5J4%2C%20Poblacion%2C%20Santa%20Maria%2C%20Davao%20Occidental"
+                                    target="_blank" rel="noopener noreferrer">Get directions</a>
+                                <a class="button secondary"
+                                    href="https://www.google.com/maps/search/?api=1&amp;query=HF4C%2B5J4%2C%20Poblacion%2C%20Santa%20Maria%2C%20Davao%20Occidental"
+                                    target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+                            </div>
+                        </div>
+                        <iframe class="page-style-6" title="Map of Abdel Dry Goods"
+                            src="https://maps.google.com/maps?q=HF4C%2B5J4%2C%20Poblacion%2C%20Santa%20Maria%2C%20Davao%20Occidental&amp;z=17&amp;output=embed"
+                            loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    </section>
+                    <section class="about" id="about" aria-labelledby="about-title">
+                        <div class="about-box">
+                            <h3 id="about-title">About us</h3>
+                            <p>Abdel Dry Goods has served local communities since 2019. We started with mobile phones
+                                and accessories and now also carry radios, Bluetooth speakers, and lighting equipment.</p>
+                            <p>Check availability before traveling to the store, especially if you live in a remote,
+                                mountainous, or coastal community.</p>
+                        </div>
+                        <div class="about-box" id="contact-abdel">
+                            <h3>Questions before your visit?</h3>
+                            <p>Ask about a product or a minor phone repair, including rebooting, LCD replacement,
+                                and basic troubleshooting.</p>
+                            <button type="button" data-page-action="ask-question">Contact Abdel</button>
+                            <p class="page-style-4">Pay and collect your items in store. Online payment and home delivery are unavailable.</p>
+                        </div>
+                    </section>
                 </section>
             </main>
 

@@ -1,42 +1,41 @@
-:root { color-scheme: dark; --theme-page:#0e294c; --theme-panel:#173b68; --theme-raised:#204a7c; --theme-text:#f7faff; --theme-muted:#d3e2f6; --theme-line:#52739a; }
+:root { color-scheme: light; --theme-page:#FFFFFF; --theme-panel:#fff; --theme-raised:#eaf3ff; --theme-text:#194578; --theme-muted:#375878; --theme-line:#c5dcf6; }
 html, body { background:var(--theme-page); color:var(--theme-text); }
 body :is(header, .topbar, .customer-sidebar, .dashboard-sidebar, .admin-sidebar, .hero, .about, .how, .notice, .card, .card-body, .gate, .panel, .admin-panel, .admin-stat, dialog, .personal-info, .account-record, .record, .auth-status, .sku-inventory, .sku-results, .sku-table, .inbox, .inbox-list, .inbox-header, .pickup-calendar, .walkthrough-bar, .how-step, .reservation-review, .stats article) { background:var(--theme-panel); color:var(--theme-text); border-color:var(--theme-line); }
 body :is(.store-nav-links a, nav a, nav .logo, .brand, .admin-brand, .card h3, .account-record-heading strong, .inbox-row) { color:var(--theme-text); }
 body :is(p, dt, small, .category, .eyebrow, .sku-count, .inbox-row-meta, .inbox-subject, .inbox-typing) { color:var(--theme-muted); }
 body :is(input, select, textarea) { background:var(--theme-page); color:var(--theme-text); border-color:var(--theme-line); }
 body :is(input, textarea)::placeholder { color:var(--theme-muted); opacity:1; }
-body :is(button, .button, .secondary, .sku-inventory .sku-icon) { background:#fff; color:#173b68; border-color:#d3e2f6; }
+body :is(button, .button, .secondary, .sku-inventory .sku-icon) { background:#194578; color:#fff; border-color:#91b4d8; }
 body :is(button, .button):disabled { background:#d8e2ee; color:#475b76; }
 body :is(th, .sku-table thead th, .inbox-bubble.is-received) { background:var(--theme-raised); color:var(--theme-text); }
 body td { border-color:var(--theme-line); }
 body .sku-table tbody tr:hover > * { background:var(--theme-raised); }
-body .inbox-bubble.is-sent { background:#fff; color:#173b68; }
-body .inbox-online::after { border-color:var(--theme-panel); }
+body .inbox-bubble.is-sent { background:#19457a; color:#fff; }
+body .inbox-online::after { border-color:var(--theme-text); }
 body .report-gridlines span { border-color:#d8e3f2; }
-body .report-chart { background:#fff; color:var(--theme-panel); border-color:#d8e3f2; }
-body .report-chart :is(h3, h4, p, .report-column-label, .report-axis span, .report-column-bar span) { color:var(--theme-panel); }
-body .report-column-bar { background:var(--theme-raised); }
-body dialog[open] button.dialog-corner-close { background:transparent; color:#fff; border:0; }
+body .report-chart { background:var(--theme-panel); color:var(--theme-text); border-color:var(--theme-line); }
+body .report-chart :is(h3, h4, p, .report-column-label, .report-axis span, .report-column-bar span) { color:var(--theme-text); }
+body .report-column-bar { background:#204a7c; }
+body dialog[open] button.dialog-corner-close { background:transparent; color: var(--theme-text); border:0; }
 body .sku-table th[data-sort] button { background:transparent; color:inherit; }
 body :focus-visible { outline:2px solid #9ad0ff; outline-offset:3px; }
 
 /* Keep the storefront background inside the main content column. */
 html:has(.customer-layout), body:has(.customer-layout) { background:var(--theme-page); }
 .customer-layout { max-width:none; padding-inline-end:clamp(16px, 2.5vw, 48px); }
-.customer-content { background:var(--theme-panel); }
+.customer-content { background:var(--theme-page); }
 .customer-content :is(.hero,.notice) { background:transparent; }
 .customer-content .hero h1 span { color:#a9cfff; }
 @media (max-width:700px) { .customer-layout { padding-inline-end:0; } }
 
-/* White type on blue surfaces. */
-:root { --theme-text:#fff; --theme-muted:#fff; }
-body :is(.customer-menu-heading,.admin-eyebrow,.admin-stat-label,.admin-sender,.sku-subject,.sku-table th,.customer-content .hero h1 span,.inbox-receipt,.inbox-feedback,.inbox-chat-name small) { color:#fff; }
-body :is(button,.button) small, body .inbox-bubble.is-sent small { color:inherit; }
-body .inbox-time { color: #fff; }
-body .account-record .account-reference, body .account-record .account-reference span { color: #fff; }
-body dialog > :is(.dialog-head, .management-dialog-header, .sku-dialog-header) { background: var(--theme-panel); color: #fff; }
 
-body .account-record[data-unread="true"] { background: var(--theme-raised); color: #fff; }
+body :is(.customer-menu-heading,.admin-eyebrow,.admin-stat-label,.admin-sender,.sku-subject,.sku-table th,.customer-content .hero h1 span,.inbox-receipt,.inbox-feedback,.inbox-chat-name small) { color: var(--theme-text); }
+body :is(button,.button) small, body .inbox-bubble.is-sent small { color:inherit; }
+body .inbox-time { color: var(--theme-text); }
+body .account-record .account-reference, body .account-record .account-reference span { color: var(--theme-text); }
+body dialog > :is(.dialog-head, .management-dialog-header, .sku-dialog-header) { background: var(--theme-panel); color: var(--theme-text); }
+
+body .account-record[data-unread="true"] { background: var(--theme-raised); color: var(--theme-text); }
 body .account-record[data-unread] .account-record-heading .status { background: #dceaff; color: #173b68; }
 
 body :is(.admin-stat strong, .admin-stat small, .admin-empty strong, .admin-table td small, .admin-stock-row small, .stats article small, .stats article:first-child small, #dashboardUpdated, #dashboardIdentity, #adminBreadcrumb, #adminUpdated) {
@@ -56,7 +55,7 @@ body .admin-sidebar { background: var(--theme-page); }
 body.admin-page:has(> .admin-gate:not([hidden])) {
     display: flow-root;
     min-height: 100vh;
-    background: var(--theme-raised);
+    background: var(--theme-page);
 }
 
 body :is(.admin-gate, .gate) {
@@ -96,7 +95,7 @@ body :is(
     .how-step[aria-current="step"] :is(.how-step-description, .how-step-time),
     .inbox-row[aria-current="true"] :is(.inbox-row-meta, .inbox-subject)
 ) {
-    color: #fff;
+    color: var(--theme-text);
 }
 
 body .admin-navigation [aria-current="page"] .nav-count {
@@ -140,3 +139,35 @@ body .auth-error {
     border-radius: 8px;
 }
 .customer-penalty-detail p { margin: 8px 0; }
+
+/* Preserve blue navigation against white content surfaces. */
+body > header, body .customer-sidebar, body .admin-sidebar, body .admin-topbar {
+    --theme-page: #0e294c;
+    --theme-panel: #173b68;
+    --theme-raised: #204a7c;
+    --theme-text: #fff;
+    --theme-muted: #fff;
+    --theme-line: #52739a;
+    --ui-soft: #d3e2f6;
+    color: #fff;
+}
+body :is(.card-body button, form button[type=submit], .how-actions .button, .sku-actions > button:first-child):enabled:not(.secondary):not(.sku-icon),
+body .how-actions a.button {
+    background-color: #19457a;
+    color: #fff;
+}
+body .how-step[aria-current="step"] :is(.how-step-description,.how-step-time),
+body .inbox .inbox-row[aria-current="true"] :is(.inbox-row-meta,.inbox-subject,.inbox-snippet,small) { color: #fff; }
+
+body .inbox .inbox-row[aria-current="true"] { background: #245b96; color: #fff; }
+body button[aria-pressed="true"] :is(span,small) { color: inherit; }
+
+/* Keep controls light even inside navy navigation. */
+body :is(input,textarea,select,option) { background-color: #fff; color: #194578; }
+body :is(input,textarea)::placeholder { color: #375878; }
+body :is(table,tbody) { background-color: #fff; color: #194578; }
+body :is(table,.sku-table) thead th { background-color: #194578; color: #fff; }
+body .sku-table thead th[data-sort] button::after { color: #fff; }
+body :is(.admin-sidebar,.admin-topbar,.customer-sidebar), body > header { background-color: #0e294c; }
+body :is(.admin-sidebar,.admin-topbar,.customer-sidebar,header) button:enabled:hover { background-color: #245b96; color: #fff; }
+body :is(input,textarea,select,button,a):focus-visible { outline-color: #3784d4; }

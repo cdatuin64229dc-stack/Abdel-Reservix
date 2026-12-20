@@ -58,10 +58,10 @@ try {
     await until("typeof loadAdminDashboard==='function' && !adminState.loading");
     check(await evaluate("adminElement('adminShell').hidden && !adminElement('adminLoginForm').hidden"), 'Anonymous visitors saw private dashboard content.');
     await evaluate(`(() => {
-        const products=items.map(p=>({...p,sku:"TEST-"+p.id,sku_category:"Accessories",stock:10,used:0,remaining:10}));
+        const products=photographedCatalog.map((p,i)=>({...p,available:true,sku_model:p.name,sku:"TEST-"+(i+1),sku_category:"Accessories",stock:10,used:0,remaining:10}));
         const customer={id:'customer',name:'Test Customer',phone:'09000000000',email:'customer@example.test',role:'customer',verified:true};
         const owner={...customer,id:'owner',name:'Store Admin',email:'admin@example.test',role:'owner'};
-        const rows=['Pending','Pending','Approved','Approved','Collected'].map((status,i)=>({id:'AD-TEST-'+i,item:i+1,customer:i===1?'<img src=x onerror=alert(1)>':'Test Customer',email:'customer@example.test',phone:'09000000000',quantity:1,pickup:localDate(1),unitPrice:850,status}));
+        const rows=['Pending','Pending','Approved','Approved','Collected'].map((status,i)=>({id:'AD-TEST-'+i,item:products[i].id,customer:i===1?'<img src=x onerror=alert(1)>':'Test Customer',email:'customer@example.test',phone:'09000000000',quantity:1,pickup:localDate(1),unitPrice:850,status}));
         const questions=[{id:'IQ-1',subject:'Product question',question:'<script>alert(1)</script> Does it include a cable?',name:'Test Customer',contact:'09000000000',email:'customer@example.test',reply:'',created_at:new Date().toISOString()},{id:'IQ-2',subject:'Pickup hours',question:'When may I collect?',name:'Another Customer',contact:'09000000000',email:'another@example.test',reply:'During store opening hours.',created_at:new Date().toISOString()}];
         window.adminMock={user:null,owner,customer,calls:[],denyAdmin:false,products,rows,questions};
         storeSupabase={

@@ -64,8 +64,10 @@ function reservationSubmittedAt(value) {
         show('Edit profile', `<form>
             <label for="profileName">Full name</label><input id="profileName" name="name" autocomplete="name" minlength="2" maxlength="80" required value="${safe(user.name || '')}">
             <label for="profilePhone">Mobile number</label><input id="profilePhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" pattern="[0-9]{11}" maxlength="11" required value="${safe(user.phone || '')}">
-            <button type="submit">Save changes</button>
-            <button type="button" class="secondary" id="cancelProfileEdit">Cancel</button>
+            <div class="profile-edit-actions">
+                <button type="submit">Save changes</button>
+                <button type="button" class="secondary" id="cancelProfileEdit">Cancel</button>
+            </div>
         </form>`);
         document.getElementById('profilePhone').oninput = event => {
             event.target.value = event.target.value.replace(/\D/g,'');
@@ -80,7 +82,26 @@ function reservationSubmittedAt(value) {
     }
     window.accountPanel=(mode='login',message='')=>{
         if(mode==='forgot'){show('Reset your password',`<p>Receive a reset code in your email inbox.</p><form><label for="storeEmail">Email address</label><input id="storeEmail" name="email" type="email" autocomplete="email" value="${safe(email)}" required><button type="submit">Send reset code</button></form><button class="auth-text" onclick="accountPanel()">Back to sign in</button>`);bind(async data=>{email=data.email.trim();await auth('resetPasswordForEmail',email,{redirectTo:redirect()});verify('recovery',email,'',true);});return;}
-        if(user){show('My account',`<div class="personal-info-header"><span class="personal-avatar" aria-hidden="true">${safe((user.name||'C').trim().charAt(0).toUpperCase())}</span><div><h3>${safe(user.name)}</h3><p>Your personal account</p></div></div><section class="personal-info" aria-labelledby="personalInfoTitle"><div class="personal-info-title"><h3 id="personalInfoTitle">Personal information</h3><button type="button" class="secondary" id="editProfileButton" aria-label="Edit personal information">Edit</button></div><dl><div><dt>Full name</dt><dd>${safe(user.name||'Not provided')}</dd></div><div><dt>Email address</dt><dd>${safe(user.email||'Not provided')}</dd></div><div><dt>Mobile number</dt><dd>${safe(user.phone||'Not provided')}</dd></div><div><dt>Account type</dt><dd>${user.role==='owner'?'Store administrator':'Customer'}</dd></div></dl></section><p class="auth-status">${user.verified?'Signed in':'Email verification needed'}</p><div class="auth-actions"><button onclick="showReservations()">My reservations</button><button onclick="showInquiries()">My inquiries</button>${canOpenAdmin() ? '<button type="button" class="secondary" data-page-action="owner-dashboard">Admin dashboard</button>' : ''}<button class="secondary" id="storeLogout">Sign out</button></div>`);document.getElementById('editProfileButton').onclick=editProfile;document.getElementById('storeLogout').onclick=()=>run(async()=>{await auth('signOut',{scope:'local'});user=null;pending=null;await refresh();accountPanel();});return;}
+        if (user) {
+            show('My account', `
+                <div class="profile-panel">
+                    <div class="personal-info-header"><span class="personal-avatar" aria-hidden="true">${safe((user.name||'C').trim().charAt(0).toUpperCase())}</span><div><h3>${safe(user.name)}</h3><p class="auth-status">${user.verified?'Signed in':'Email verification needed'}</p></div></div>
+                    <section class="personal-info" aria-labelledby="personalInfoTitle"><div class="personal-info-title"><h3 id="personalInfoTitle">Personal information</h3><button type="button" class="secondary" id="editProfileButton" aria-label="Edit personal information">Edit profile</button></div><dl>
+                        <div><dt>Full name</dt><dd>${safe(user.name||'Not provided')}</dd></div>
+                        <div><dt>Email address</dt><dd>${safe(user.email||'Not provided')}</dd></div>
+                        <div><dt>Mobile number</dt><dd>${safe(user.phone||'Not provided')}</dd></div>
+                        <div><dt>Account type</dt><dd>${user.role==='owner'?'Store administrator':'Customer'}</dd></div></dl></section>
+                    <div class="auth-actions" role="group" aria-label="Account shortcuts">
+                        <button onclick="showReservations()">My reservations</button>
+                        <button onclick="showInquiries()">Messages</button>
+                        ${canOpenAdmin() ? '<button type="button" class="secondary" data-page-action="owner-dashboard">Admin dashboard</button>' : ''}
+                    </div>
+                    <button type="button" class="secondary" id="storeLogout">Sign out</button>
+                </div>`);
+            document.getElementById('editProfileButton').onclick=editProfile;
+            document.getElementById('storeLogout').onclick=()=>run(async()=>{await auth('signOut',{scope:'local'});user=null;pending=null;await refresh();accountPanel();});
+            return;
+        }
         const signup=mode==='register';
         show(signup?'Create account':'Welcome back',`<div class="auth-tabs"><button onclick="accountPanel()">Sign in</button><button class="secondary" onclick="accountPanel('register')">Create account</button></div><p>${safe(message||'Use your personal account to manage reservations and inquiries.')}</p><form id="storeAuthForm">${signup?'<label for="storeName">Full name</label><input id="storeName" name="name" minlength="2" maxlength="80" autocomplete="name" required><label for="storePhone">Mobile number</label><input id="storePhone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" minlength="11" maxlength="11" pattern="[0-9]{11}" title="Enter exactly 11 digits" required>':''}<label for="storeEmail">Email address</label><input id="storeEmail" name="email" type="email" maxlength="254" autocomplete="email" value="${safe(email)}" required><label for="storePassword">Password</label><input id="storePassword" name="password" type="password" ${signup?'minlength="8"':''} maxlength="72" autocomplete="${signup?'new-password':'current-password'}" required>${signup?'<p>Use a unique password with at least 8 characters.</p><label for="storeConfirm">Confirm password</label><input id="storeConfirm" name="confirm" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>':''}<button type="submit">${signup?'Create account':'Sign in'}</button></form><div class="auth-actions"><button class="auth-text" onclick="accountPanel('forgot')">Forgot password?</button></div>`);
         const mobileField = document.getElementById('storePhone');
@@ -106,10 +127,10 @@ function reservationSubmittedAt(value) {
     const dailyLimitMessage = 'You have reached your daily reservation limit of 5 units. You may reserve again tomorrow.';
     function allowanceCard(allowance) {
         const reset = new Intl.DateTimeFormat('en-PH', {timeZone:'Asia/Manila', dateStyle:'medium', timeStyle:'short'}).format(new Date(allowance.reset_at));
-        return '<section class="record account-record" aria-label="Daily reservation allowance"><strong>Daily reservation allowance: ' + safe(allowance.used) + '/' + safe(allowance.limit) + ' units used.</strong>' +
+        return '<section class="record account-record daily-allowance" aria-label="Daily reservation allowance"><strong>Daily reservation allowance: <span>' + safe(allowance.used) + '/' + safe(allowance.limit) + ' units used.</span></strong>' +
             '<p>' + safe(allowance.remaining) + (allowance.remaining === 1 ? ' unit' : ' units') + ' remaining</p>' +
             '<progress aria-label="Daily reservation units used" value="' + safe(allowance.used) + '" max="' + safe(allowance.limit) + '"></progress>' +
-            '<p>Resets ' + safe(reset) + ' (Asia/Manila)</p>' +
+            '<p class="allowance-reset">Resets ' + safe(reset) + ' (Asia/Manila)</p>' +
             (allowance.remaining === 0 ? '<p role="status">' + dailyLimitMessage + '</p>' : '') + '</section>';
     }
     function reservationPenaltyCard(penalty) {
@@ -247,7 +268,30 @@ function reservationSubmittedAt(value) {
             dialog.addEventListener('close', () => clearTimeout(timer), {once:true});
         }
     }
-    function reservationRows(rows,admin=false){return rows.map(r=>{ const product = items.find(p=>Number(p.id)===Number(r.item)); const variant = productVariant(product); return `<div class="record account-record"><div class="account-record-heading"><strong>${safe(product?.name||r.productName||'Product')}</strong><span class="status" data-reservation-status="${safe(r.status)}">${safe(r.status === 'Collected' ? 'Received' : r.status)}</span></div><dl class="account-record-facts">${variant ? `<div><dt>Color</dt><dd>${safe(variant)}</dd></div>` : ''}<div><dt>Quantity</dt><dd>${safe(r.quantity)}</dd></div><div><dt>Submitted</dt><dd>${safe(reservationSubmittedAt(r.created_at))}</dd></div><div><dt>Pickup date</dt><dd>${safe(r.pickup)}</dd></div></dl><p class="account-reference">Ref <span title="${safe(r.id)}">${safe(product?.sku || r.productName || 'Product')} | ${safe(String(r.id).slice(-8))}</span></p>${["Pending", "Approved"].includes(r.status) && r.pickup ? `<p><strong>Pickup deadline:</strong> ${safe(r.pickup)}. Automatically cancelled the next day if uncollected.</p>` : ""}${admin&&r.status==='Pending'?`<button data-reservation="${safe(r.id)}" data-status="Approved">Approve</button><button class="secondary" data-reservation="${safe(r.id)}" data-status="Rejected">Reject</button>`:''}${admin&&r.status==='Approved'?`<button data-reservation="${safe(r.id)}" data-status="Collected">Mark collected</button>`:''}${['Pending','Approved'].includes(r.status)?`<button class="secondary" data-reservation="${safe(r.id)}" data-status="Cancelled">Cancel reservation</button>`:''}</div>`;}).join('')||'<p>No reservations yet.</p>';}
+    function reservationRows(rows, admin = false) {
+        return rows.map(r => {
+            const product = items.find(p => Number(p.id) === Number(r.item));
+            const variant = productVariant(product);
+            const active = ['Pending', 'Approved'].includes(r.status);
+            return `<article class="record account-record">
+                <div class="account-record-heading">
+                    <strong>${safe(product?.name || r.productName || 'Product')}</strong>
+                    <span class="status" data-reservation-status="${safe(r.status)}">${safe(r.status === 'Collected' ? 'Received' : r.status)}</span>
+                </div>
+                <p class="account-reference">Reference <span title="${safe(r.id)}">${safe(product?.sku || r.productName || 'Product')} | ${safe(String(r.id).slice(-8))}</span></p>
+                <dl class="account-record-facts">
+                    <div><dt>Pickup date</dt><dd>${safe(r.pickup)}</dd></div>
+                    <div><dt>Quantity</dt><dd>${safe(r.quantity)}</dd></div>
+                    ${variant ? `<div><dt>Color</dt><dd>${safe(variant)}</dd></div>` : ''}
+                    <div class="submitted-at"><dt>Submitted</dt><dd>${safe(reservationSubmittedAt(r.created_at))}</dd></div>
+                </dl>
+                ${active && r.pickup ? '<p class="pickup-reminder">Collect on your pickup date. Uncollected reservations are automatically cancelled the next day.</p>' : ''}
+                ${admin&&r.status==='Pending'?`<button data-reservation="${safe(r.id)}" data-status="Approved">Approve</button><button class="secondary" data-reservation="${safe(r.id)}" data-status="Rejected">Reject</button>`:''}
+                ${admin&&r.status==='Approved'?`<button data-reservation="${safe(r.id)}" data-status="Collected">Mark collected</button>`:''}
+                ${['Pending','Approved'].includes(r.status)?`<button class="secondary" data-reservation="${safe(r.id)}" data-status="Cancelled">Cancel reservation</button>`:''}
+            </article>`;
+        }).join('') || '<p>No reservations yet.</p>';
+    }
     function reservationButtons(admin) {
         content.querySelectorAll('[data-reservation]').forEach(button => {
             button.onclick = () => {
@@ -307,7 +351,7 @@ function reservationSubmittedAt(value) {
     window.update=(id,status)=>run(async()=>{await rpc('abdel_change_reservation',{p_id:id,p_status:status});await refresh();await owner();});
     window.cancelReservation=id=>update(id,'Cancelled');
     function openInquiryInbox(subject = '') {
-        show('Inquiry', '<div id="customerInquiryInbox"></div>');
+        show('Messages', '<div id="customerInquiryInbox"></div>');
         const host = document.getElementById('customerInquiryInbox');
         window.AbdelInquiryInbox.mount(host, {client, user, subject});
         dialog.addEventListener('close', () => window.AbdelInquiryInbox.close(host), {once:true});
@@ -317,7 +361,7 @@ function reservationSubmittedAt(value) {
         if(!guard(showInquiries))return;if(window.AbdelInquiryInbox){openInquiryInbox();return;}const accountId=user.id;
         await run(async()=>{
             const rows=await rpc('abdel_inquiries',{p_admin:false});if(user?.id!==accountId)return;
-            show('My inquiries',`${message?'<p class="auth-status" role="status">'+safe(message)+'</p>':''}<button id="refreshCustomerInquiries" class="secondary" type="button">Refresh conversation</button>${rows.map((q,index)=>`<article class="customer-enquiry account-record"><h3>${safe(q.subject)}</h3><p class="account-reference">Reference <span>${safe(q.id)}</span></p>${window.AbdelInquiryConversation.render(q)}<p class="customer-enquiry-status">${window.AbdelInquiryConversation.needsReply(q)?'Waiting for the store to reply.':'The store has replied. You can send a follow-up below.'}</p><form class="enquiry-composer" data-customer-inquiry="${safe(q.id)}"><label class="enquiry-sr-only" for="customerInquiryReply-${index}">Your reply</label><textarea id="customerInquiryReply-${index}" name="message" rows="3" maxlength="1000" placeholder="Type your follow-up question or reply…">${safe(inquiryDrafts.get(String(q.id))||'')}</textarea>${window.AbdelInquiryConversation.photoPicker}<p class="auth-error" role="alert" hidden></p><button type="submit">Send reply</button></form></article>`).join('')||'<p>No inquiries yet.</p>'}`);
+            show('Messages',`${message?'<p class="auth-status" role="status">'+safe(message)+'</p>':''}<button id="refreshCustomerInquiries" class="secondary" type="button">Refresh conversation</button>${rows.map((q,index)=>`<article class="customer-enquiry account-record"><h3>${safe(q.subject)}</h3><p class="account-reference">Reference <span>${safe(q.id)}</span></p>${window.AbdelInquiryConversation.render(q)}<p class="customer-enquiry-status">${window.AbdelInquiryConversation.needsReply(q)?'Waiting for the store to reply.':'The store has replied. You can send a follow-up below.'}</p><form class="enquiry-composer" data-customer-inquiry="${safe(q.id)}"><label class="enquiry-sr-only" for="customerInquiryReply-${index}">Your reply</label><textarea id="customerInquiryReply-${index}" name="message" rows="3" maxlength="1000" placeholder="Type your follow-up question or reply…">${safe(inquiryDrafts.get(String(q.id))||'')}</textarea>${window.AbdelInquiryConversation.photoPicker}<p class="auth-error" role="alert" hidden></p><button type="submit">Send reply</button></form></article>`).join('')||'<p>No inquiries yet.</p>'}`);
             document.getElementById('refreshCustomerInquiries').onclick=()=>showInquiries();
             content.querySelectorAll('form[data-customer-inquiry]').forEach(form=>{
                 const id=form.dataset.customerInquiry;

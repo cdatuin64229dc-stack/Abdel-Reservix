@@ -26,36 +26,25 @@
         const detail = node('section');
         detail.className = 'customer-penalty-detail';
         results.className = 'admin-table-scroll';
-        panel.append(node('h2','Customer Management'),search,feedback,results,detail);
-        const settings = node('form');
-        const daysLabel = node('label','Maximum advance pickup days');
-        const daysInput = node('input');
-        Object.assign(daysInput,{type:'number',min:'0',max:'90',step:'1',required:true});
-        daysLabel.append(daysInput);
-        const save = node('button','Save pickup limit');
-        save.type = 'submit';
-        save.disabled = true;
-        const settingsStatus = node('p');
-        settingsStatus.setAttribute('role','status');
-        settings.append(daysLabel,save,settingsStatus);
-        search.before(settings);
-        rpc('abdel_pickup_window').then(window => {
-            daysInput.value = window.days;
-            save.disabled = false;
-        }).catch(error => {settingsStatus.textContent = error.message;});
-        settings.onsubmit = async event => {
-            event.preventDefault();
-            if (save.disabled) return;
-            save.disabled = true;
-            try {
-                await rpc('abdel_set_pickup_window',{p_days:daysInput.valueAsNumber});
-                settingsStatus.textContent = 'Pickup limit saved.';
-            } catch (error) {
-                settingsStatus.textContent = error.message;
-            } finally {
-                save.disabled = false;
-            }
-        };
+        panel.append(node('h2','Customer Management'),search,feedback,results);
+        const detailRow = node('tr');
+        detailRow.className = 'customer-history-row';
+        const detailCell = detailRow.insertCell();
+        detailCell.append(detail);
+        let expandedButton;
+
+        function setExpanded(control, expanded) {
+            control.setAttribute('aria-expanded',String(expanded));
+            control.textContent = expanded ? 'Hide history and actions' : 'View history and actions';
+        }
+
+        function expand(row, control) {
+            if (expandedButton) setExpanded(expandedButton,false);
+            expandedButton = control;
+            setExpanded(control,true);
+            detailCell.colSpan = row.cells.length;
+            row.after(detailRow);
+        }
         host.replaceChildren(panel);
         let customers = [];
         let current;
@@ -84,7 +73,21 @@
                 status.append(node('strong',customer.penalty.status));
                 if (customer.penalty.review) status.append(node('small','Needs administrator review'));
                 row.insertCell().textContent = date(customer.penalty.expires_at);
-                row.insertCell().append(button('View history and actions',() => open(customer)));
+                const toggle = button('View history and actions',() => {
+                    if (current?.id === customer.id) {
+                        historyVersion++;
+                        current = null;
+                        detailRow.remove();
+                        setExpanded(toggle,false);
+                        expandedButton = null;
+                        return;
+                    }
+                    expand(row,toggle);
+                    open(customer);
+                });
+                toggle.setAttribute('aria-expanded','false');
+                row.insertCell().append(toggle);
+                if (current?.id === customer.id) expand(row,toggle);
             }
             results.replaceChildren(rows.length ? table : node('p','No matching customers.'));
         }
@@ -95,10 +98,17 @@
         }
         search.oninput = render;
 
+        function customerIdentity(customer) {
+            const header = node('header');
+            header.append(node('h3',customer.name),node('p',[customer.email,customer.phone].filter(Boolean).join(' · ')),
+                node('strong','Reservation status: ' + customer.penalty.status));
+            return header;
+        }
+
         async function open(customer) {
             current = customer;
             const version = ++historyVersion;
-            detail.replaceChildren(node('h3',customer.name),node('p','Loading reservation history…'));
+            detail.replaceChildren(customerIdentity(customer),node('p','Loading reservation history…'));
             try {
                 const history = await rpc('abdel_customer_penalty_history',{p_customer:customer.id});
                 if (historyVersion !== version) return;
@@ -129,9 +139,9 @@
                     }
                     events.append(item);
                 }
-                detail.replaceChildren(node('h3',customer.name),...(customer.penalty.reason ? [node('p',customer.penalty.reason)] : []),actions,
-                    node('h4','Reservation history'),reservationList.childElementCount ? reservationList : node('p','No reservations.'),
-                    node('h4','Penalty audit trail'),events.childElementCount ? events : node('p','No penalty events.'));
+                detail.replaceChildren(customerIdentity(customer),...(customer.penalty.reason ? [node('p',customer.penalty.reason)] : []),node('h4','Reservation privileges'),actions,
+                    node('h4','Reservation history (' + reservationList.childElementCount + ')'),reservationList.childElementCount ? reservationList : node('p','No reservations.'),
+                    node('h4','Penalty audit trail (' + events.childElementCount + ')'),events.childElementCount ? events : node('p','No penalty events.'));
             } catch (error) {
                 if (historyVersion === version) detail.replaceChildren(node('p',error.message));
             }
@@ -146,7 +156,7 @@
             const reason = node('textarea');
             Object.assign(reason,{required:true,maxLength:500,rows:3});
             reasonLabel.append(reason);
-            form.append(heading,node('p',customer.name),reasonLabel);
+            form.append(heading,customerIdentity(customer),reasonLabel);
             const days = node('input');
             if (action === 'Restriction') {
                 const daysLabel = node('label','Days');
@@ -189,5 +199,40 @@
         }
         try { await load(); feedback.textContent = ''; }
         catch (error) { feedback.textContent = error.message; }
+    };
+
+    window.renderStoreSettings = function (host,rpc) {
+        const panel = node('section');
+        panel.className = 'admin-panel store-settings';
+        const settings = node('form');
+        const daysLabel = node('label','Maximum advance pickup days');
+        const daysInput = node('input');
+        Object.assign(daysInput,{type:'number',min:'0',max:'90',step:'1',required:true});
+        daysLabel.append(daysInput);
+        const save = node('button','Save pickup limit');
+        save.type = 'submit';
+        save.disabled = true;
+        const settingsStatus = node('p');
+        settingsStatus.setAttribute('role','status');
+        settings.append(daysLabel,save,settingsStatus);
+        panel.append(node('h2','Pickup scheduling'), node('p','Choose how many calendar days ahead customers can schedule pickup. Enter 0 for same-day pickup only.'), settings);
+        rpc('abdel_pickup_window').then(window => {
+            daysInput.value = window.days;
+            save.disabled = false;
+        }).catch(error => {settingsStatus.textContent = error.message;});
+        settings.onsubmit = async event => {
+            event.preventDefault();
+            if (save.disabled) return;
+            save.disabled = true;
+            try {
+                await rpc('abdel_set_pickup_window',{p_days:daysInput.valueAsNumber});
+                settingsStatus.textContent = 'Pickup limit saved.';
+            } catch (error) {
+                settingsStatus.textContent = error.message;
+            } finally {
+                save.disabled = false;
+            }
+        };
+        host.replaceChildren(panel);
     };
 })();

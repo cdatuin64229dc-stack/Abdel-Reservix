@@ -7,12 +7,13 @@ function reservationSubmittedAt(value) {
 }
 const adminState = { tab: 'overview', reservations: [], inquiries: [], userId: null, search: '', filter: 'All', loading: false };
 const adminTabs = {
+    settings: ['Settings', 'Manage the pickup period for all products.'],
     customers: ['Customer Management', 'Review reservation activity and customer penalties.'],
     overview: ['Store overview', 'A clear view of your store’s next steps.'],
     reservations: ['Reservations', 'Review requests, confirm pickups, and keep customers updated.'],
     inventory: ['Inventory', 'Manage stock, prices, and availability across your catalog.'],
     reports: ['Reports', 'Review reservation activity and current inventory.'],
-    inquiries: ['Customer inquiries', 'Answer questions and help customers choose with confidence.']
+    inquiries: ['Messages', 'Answer questions and help customers choose with confidence.']
 };
 const adminElement = id => document.getElementById(id);
 const isStoreAdmin = () => accountState.user?.role === 'owner' && accountState.user?.verified === true;
@@ -117,6 +118,8 @@ function renderAdminResults() {
     if (adminState.tab === 'reservations') {
         const rows = adminState.reservations.filter(row => (adminState.filter === 'All' || row.status === adminState.filter) && [row.id, row.customer, row.email, row.phone, adminProductName(row.item)].join(' ').toLowerCase().includes(term));
         result.className = 'admin-panel';
+        const count = adminElement('reservationResultCount');
+        if (count) count.textContent = rows.length + ' of ' + adminState.reservations.length + ' reservations';
         result.innerHTML = adminReservationTable(rows);
     } else {
         const rows = adminState.inquiries.filter(row => (adminState.filter === 'All' || (adminState.filter === 'Replied' ? !!row.reply?.trim() : !row.reply?.trim())) && [row.subject, row.question, row.name, row.email].join(' ').toLowerCase().includes(term));
@@ -141,6 +144,10 @@ function renderAdmin() {
         return;
     }
     window.AbdelInquiryInbox?.close(adminElement('adminContent'));
+    if (adminState.tab === 'settings') {
+        window.renderStoreSettings(adminElement('adminContent'),storeRpc);
+        return;
+    }
     if (adminState.tab === 'customers') {
         window.renderCustomerPenalties(adminElement('adminContent'),storeRpc);
         return;
@@ -159,7 +166,23 @@ function renderAdmin() {
             return holder.querySelector('img')?.src;
         }
     });
-    if (adminState.tab === 'reservations') window.renderPickupCalendar?.(adminElement('adminContent'), adminState.reservations, adminProductName);
+    if (adminState.tab === 'reservations') {
+        const content = adminElement('adminContent');
+        window.renderPickupCalendar?.(content, adminState.reservations, adminProductName);
+        const toolbar = content.querySelector('.admin-toolbar');
+        toolbar.insertAdjacentHTML('beforebegin',
+            '<div class="reservation-list-heading"><h2>Reservation list</h2><span id="reservationResultCount" role="status"></span></div>');
+        toolbar.classList.add('reservation-filters');
+        for (const [id, caption] of [['adminSearch', 'Search reservations'], ['adminFilter', 'Reservation status']]) {
+            const control = adminElement(id);
+            const label = document.createElement('label');
+            label.htmlFor = id;
+            label.textContent = caption;
+            control.removeAttribute('aria-label');
+            control.before(label);
+            label.append(control);
+        }
+    }
     renderAdminResults();
 }
 

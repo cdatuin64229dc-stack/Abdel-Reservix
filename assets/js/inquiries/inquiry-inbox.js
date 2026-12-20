@@ -20,7 +20,8 @@
         if (minutes < 1440) return Math.floor(minutes / 60) + 'h';
         return Math.floor(minutes / 1440) + 'd';
     };
-    const stamp = new Intl.DateTimeFormat('en-PH', {dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Manila'});
+    const messageTime = new Intl.DateTimeFormat('en-PH', {timeStyle:'short', timeZone:'Asia/Manila'});
+    const messageDay = new Intl.DateTimeFormat('en-PH', {dateStyle:'medium', timeZone:'Asia/Manila'});
     const mounted = new WeakMap();
 
     window.AbdelInquiryInbox = {
@@ -163,13 +164,13 @@
                 const atBottom = messages.scrollHeight - previousScroll - messages.clientHeight < 80;
                 messages.replaceChildren();
                 if (!rows.length) messages.append(node('p','Send a message to start the conversation.'));
-                let previousTime = 0;
+                let previousDay = '';
                 for (const message of rows) {
                     const time = Date.parse(message.created_at);
-                    if (Number.isFinite(time) && time - previousTime > 900000) {
-                        messages.append(node('time',stamp.format(new Date(time)),'inbox-time'));
-                    }
-                    previousTime = time;
+                    const date = Number.isFinite(time) ? new Date(time) : null;
+                    const day = date ? messageDay.format(date) : '';
+                    if (day && day !== previousDay) messages.append(node('time', day, 'inbox-time'));
+                    previousDay = day;
                     const sent = message.sender_role === myRole;
                     const bubble = node('div', null, 'inbox-bubble ' + (sent ? 'is-sent' : 'is-received'));
                     if (!photoOnly(message)) bubble.append(node('div',message.body));
@@ -200,6 +201,11 @@
                         }, 'Delete message');
                         remove.className = 'inbox-delete';
                         bubble.append(remove);
+                    }
+                    if (date) {
+                        const sentAt = node('time', messageTime.format(date), 'message-time');
+                        sentAt.dateTime = date.toISOString();
+                        bubble.append(sentAt);
                     }
                     messages.append(bubble);
                 }
@@ -465,7 +471,7 @@
             if (admin) tools.append(archive);
             else tools.append(button('New inquiry', () => newThread()));
             search.oninput = archive.onchange = drawList;
-            list.append(node('h2','Inquiry'),tools,listRows);
+            list.append(node('h2','Conversations'),tools,listRows);
             form.append(attach('Take photo','📷',true),attach('Choose from gallery','▧',false),input,send);
             chat.append(header,subjectInput,messages,typing,preview,form);
             chat.hidden = true;

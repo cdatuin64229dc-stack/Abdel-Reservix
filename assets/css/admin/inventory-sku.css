@@ -158,3 +158,22 @@ body dialog:has(.cashier-workspace) .sku-dialog-header { padding: 8px 10px; marg
     .cashier-workspace .sku-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .cashier-workspace .sku-filters label:first-child { grid-column: 1 / -1; }
 }
+
+.sku-availability-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block: 16px;
+    padding-top: 14px;
+    border-top: var(--ui-border);
+}
+.sku-availability-bar .sku-count { margin: 0 0 4px; font-weight: 600; }
+.sku-availability-bar small { display: block; line-height: 1.5; }
+.sku-inventory > .sku-actions button,
+.sku-availability-bar button { min-height: 44px; }
+@container (max-width: 560px) {
+    .sku-inventory > .sku-actions button,
+    .sku-availability-bar button { flex: 1 1 100%; }
+}
